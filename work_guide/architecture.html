@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Content Trend Radar — System Architecture Specification</title>
+    <style>
+        :root {
+            --bg-color: #050505;
+            --card-bg: #0c0c0c;
+            --text-primary: #f5f5f5;
+            --text-secondary: #a0a0a0;
+            --border-color: #1a1a1a;
+            --border-accent: #333333;
+            --accent-color: #ffffff;
+            --monospace-font: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, Courier, monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", sans-serif;
+            line-height: 1.6;
+            padding: 4rem 2rem;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        header {
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 3rem;
+            margin-bottom: 3.5rem;
+        }
+
+        .system-tag {
+            font-family: var(--monospace-font);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            color: var(--text-secondary);
+            margin-bottom: 0.75rem;
+            display: inline-block;
+            border: 1px solid var(--border-color);
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            font-weight: 900;
+            letter-spacing: -0.04em;
+            margin-bottom: 0.75rem;
+            color: var(--text-primary);
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            max-width: 700px;
+            font-weight: 300;
+        }
+
+        section {
+            margin-bottom: 5rem;
+        }
+
+        h2 {
+            font-size: 1.1rem;
+            font-family: var(--monospace-font);
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            margin-bottom: 2rem;
+            text-transform: uppercase;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+        }
+
+        h2::after {
+            content: "";
+            flex-grow: 1;
+            height: 1px;
+            background-color: var(--border-color);
+            margin-left: 1.5rem;
+        }
+
+        p {
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+            font-size: 1.05rem;
+            font-weight: 300;
+        }
+
+        strong {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        /* ── Pipeline Graph ────────────────────────────────────────────────────── */
+        .pipeline-container {
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background-color: var(--card-bg);
+            padding: 2.5rem;
+            margin: 2.5rem 0;
+            overflow-x: auto;
+        }
+
+        .pipeline-graph {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            min-width: 900px;
+        }
+
+        .node {
+            border: 1px solid var(--border-color);
+            padding: 1.2rem 1rem;
+            border-radius: 4px;
+            background-color: var(--bg-color);
+            text-align: center;
+            min-width: 150px;
+            transition: all 0.3s ease;
+        }
+
+        .node:hover {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.05);
+        }
+
+        .node-title {
+            font-family: var(--monospace-font);
+            font-size: 0.8rem;
+            font-weight: bold;
+            margin-bottom: 0.25rem;
+            letter-spacing: 0.05em;
+        }
+
+        .node-subtitle {
+            font-size: 0.65rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .connector {
+            flex-grow: 1;
+            height: 1px;
+            background-color: var(--border-color);
+            margin: 0 0.5rem;
+            position: relative;
+        }
+
+        .connector::after {
+            content: "➔";
+            position: absolute;
+            right: -2px;
+            top: -9px;
+            font-size: 0.75rem;
+            color: var(--border-accent);
+        }
+
+        /* ── Grid Layouts ────────────────────────────────────────────────────── */
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .card {
+            border: 1px solid var(--border-color);
+            padding: 2.2rem;
+            border-radius: 6px;
+            background-color: var(--card-bg);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: var(--border-accent);
+        }
+
+        .card-num {
+            font-family: var(--monospace-font);
+            font-size: 1.25rem;
+            font-weight: 200;
+            color: #444;
+            margin-bottom: 1.2rem;
+            display: block;
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            letter-spacing: -0.01em;
+        }
+
+        .card-text {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            font-weight: 300;
+        }
+
+        /* ── Service Detail Rows ──────────────────────────────────────────────── */
+        .service-row {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            border-bottom: 1px solid var(--border-color);
+            padding: 2.5rem 0;
+            gap: 2rem;
+        }
+
+        .service-row:last-child {
+            border-bottom: none;
+        }
+
+        .service-meta {
+            font-family: var(--monospace-font);
+        }
+
+        .service-name {
+            font-weight: bold;
+            font-size: 1.15rem;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.01em;
+        }
+
+        .service-status {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            display: flex;
+            align-items: center;
+        }
+
+        .service-status::before {
+            content: "";
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            background-color: #00ff66;
+            border-radius: 50%;
+            margin-right: 0.5rem;
+        }
+
+        .service-desc h4 {
+            font-size: 1.1rem;
+            margin-bottom: 0.75rem;
+            color: var(--text-primary);
+        }
+
+        .service-desc p {
+            margin-bottom: 1rem;
+        }
+
+        .service-desc ul {
+            list-style: none;
+            margin-top: 1rem;
+        }
+
+        .service-desc li {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.75rem;
+            padding-left: 1.5rem;
+            position: relative;
+            font-weight: 300;
+        }
+
+        .service-desc li::before {
+            content: "—";
+            position: absolute;
+            left: 0;
+            color: #444;
+        }
+
+        /* ── Concept Blocks ────────────────────────────────────────────────── */
+        .concept-block {
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background-color: var(--card-bg);
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .concept-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .concept-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+        }
+
+        .concept-tech {
+            font-family: var(--monospace-font);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-secondary);
+        }
+
+        .formula {
+            background-color: var(--bg-color);
+            padding: 1.25rem;
+            border-radius: 4px;
+            font-family: var(--monospace-font);
+            font-size: 0.9rem;
+            margin: 1.25rem 0;
+            border: 1px solid var(--border-color);
+            color: #dcdcdc;
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+
+        /* ── Technical Highlights ───────────────────────────────────────────── */
+        .highlight-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .highlight-item {
+            border: 1px solid var(--border-color);
+            padding: 1.5rem;
+            border-radius: 4px;
+            background-color: var(--bg-color);
+        }
+
+        .highlight-title {
+            font-family: var(--monospace-font);
+            font-size: 0.9rem;
+            font-weight: bold;
+            margin-bottom: 0.75rem;
+            color: var(--text-primary);
+        }
+
+        .highlight-desc {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            font-weight: 300;
+        }
+
+        footer {
+            border-top: 1px solid var(--border-color);
+            padding-top: 2.5rem;
+            margin-top: 6rem;
+            text-align: center;
+            font-family: var(--monospace-font);
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            letter-spacing: 0.1em;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 2.5rem 1rem;
+            }
+            .grid-3, .grid-2, .highlight-grid {
+                grid-template-columns: 1fr;
+            }
+            .service-row {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+            h1 {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <span class="system-tag">Deep-Dive Specification & Design Manual</span>
+        <h1>CONTENT TREND RADAR</h1>
+        <p class="subtitle">An in-depth guide explaining the microservice pipelines, mathematical formulas, vector search strategies, and decoupled architectures running behind the Trend Ingestion Engine.</p>
+    </header>
+
+    <!-- SECTION 1: WHAT, HOW, WHY DEEP DIVE -->
+    <section>
+        <h2>01 / Conceptual Framework</h2>
+        <p>The system was designed from the ground up to solve the **"late-to-the-party"** problem faced by content creators. Standard trend tools (like Google Trends or social explore pages) only surface trends after they have reached mass saturation. By then, the content market is oversaturated, and creator ROI is minimal.</p>
+        
+        <div class="grid-3">
+            <div class="card">
+                <span class="card-num">01 / WHAT WE DO</span>
+                <h3 class="card-title">Dynamic Scraping</h3>
+                <p class="card-text">We bypass hardcoded hashtags or static RSS endpoints. The engine dynamically crawls raw text data, captions, hashtags, and sound reuse indicators from social feeds, forum discussions, and research repositories.</p>
+            </div>
+            <div class="card">
+                <span class="card-num">02 / HOW WE DO IT</span>
+                <h3 class="card-title">Semantic Processing</h3>
+                <p class="card-text">Instead of exact-word matching, we map text payloads into a 384-dimensional continuous vector space. Density-based clustering (HDBSCAN) runs on these coordinates to isolate high-value clusters from ambient noise.</p>
+            </div>
+            <div class="card">
+                <span class="card-num">03 / WHY WE DO IT</span>
+                <h3 class="card-title">Arbitrage Gaps</h3>
+                <p class="card-text">We compare signals cross-platform and cross-region. If an idea is viral on platform A (e.g. YouTube) but absent on platform B (e.g. Instagram), we flag a high-probability arbitrage gap for creators.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 2: SYSTEM DATA FLOW GRAPH -->
+    <section>
+        <h2>02 / System Architecture Flow</h2>
+        <p>This asynchronous architecture guarantees that high-latency operations (like launching Playwright page instances or performing model embeddings) do not block or throttle ingestion loops. Redis streams act as the ingestion buffer, while Postgres houses the structured historical state.</p>
+
+        <div class="pipeline-container">
+            <div class="pipeline-graph">
+                <div class="node">
+                    <div class="node-title">COLLECTOR</div>
+                    <div class="node-subtitle">Scrapes Raw HTML/JSON</div>
+                </div>
+                <div class="connector"></div>
+                <div class="node">
+                    <div class="node-title">REDIS STREAM</div>
+                    <div class="node-subtitle">buffer: raw_events</div>
+                </div>
+                <div class="connector"></div>
+                <div class="node">
+                    <div class="node-title">PROCESSOR</div>
+                    <div class="node-subtitle">Text & Language Normalizer</div>
+                </div>
+                <div class="connector"></div>
+                <div class="node">
+                    <div class="node-title">EMBEDDER</div>
+                    <div class="node-subtitle">SBERT worker</div>
+                </div>
+                <div class="connector"></div>
+                <div class="node">
+                    <div class="node-title">CLUSTERER</div>
+                    <div class="node-subtitle">HDBSCAN Cosine Space</div>
+                </div>
+                <div class="connector"></div>
+                <div class="node">
+                    <div class="node-title">SCORER</div>
+                    <div class="node-subtitle">Traction & Velocity</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 3: DEEP-DIVE CONCEPTS -->
+    <section>
+        <h2>03 / Deep-Dive Core Concepts</h2>
+
+        <!-- CONCEPT 1: VECTOR SPACE -->
+        <div class="concept-block">
+            <div class="concept-header">
+                <h3 class="concept-title">I. The Vector Space & Semantic Math</h3>
+                <span class="concept-tech">SBERT / Cosine Similarity</span>
+            </div>
+            <p>Traditional search systems fail when creators write about the same topic using different words. For instance, **"SaaS building tips"** and **"software startup guidelines"** share zero common words, but they represent the exact same semantic intent.</p>
+            <p>To bridge this, we feed text payloads into the <strong>SentenceTransformers (SBERT)</strong> <code>all-MiniLM-L6-v2</code> model. The model yields a <strong>384-dimensional vector</strong> (an array of 384 floating-point coordinates). This vector places the text in a multidimensional geometric space where the distance between points reflects semantic similarity.</p>
+            <p>We measure similarity using <strong>Cosine Distance</strong>. Cosine similarity evaluates the angle between the two coordinate vectors, ignoring text length or keyword frequency differences:</p>
+            <div class="formula">
+                Cosine Similarity(A, B) = (A · B) / (||A|| * ||B||)
+            </div>
+            <p>Cosine similarity ranges from <code>-1.0</code> (opposite meanings) to <code>1.0</code> (identical meanings). This allows the system to recognize that "SaaS startup guidelines" and "software builders checklist" are adjacent, placing them in the same trend cluster.</p>
+        </div>
+
+        <!-- CONCEPT 2: HDBSCAN -->
+        <div class="concept-block">
+            <div class="concept-header">
+                <h3 class="concept-title">II. Density-Based Clustering vs K-Means</h3>
+                <span class="concept-tech">HDBSCAN Algorithm</span>
+            </div>
+            <p>Standard clustering algorithms like K-Means require you to pre-define the number of clusters (<code>K</code>) beforehand. This is impossible for trend monitoring, as we never know how many separate topics are trending at any given hour.</p>
+            <p>Additionally, K-Means forces every single data point into a cluster. In web data, 90% of incoming posts represent random chatter (noise) that does not constitute a trend. Forcing noise into clusters corrupts the trend labels.</p>
+            <p>We use <strong>HDBSCAN (Hierarchical Density-Based Spatial Clustering of Applications with Noise)</strong>. HDBSCAN behaves differently:</p>
+            <ul>
+                <li><strong>No pre-set cluster count:</strong> It scans the vector space and groups points based on density gradients.</li>
+                <li><strong>Noise isolation:</strong> Data points that are too sparse (not close to any dense group) are categorized as outlier noise (assigned <code>cluster_id = -1</code>) and excluded from trend scoring.</li>
+                <li><strong>Hierarchical scanning:</strong> It adjusts cluster thresholds dynamically, identifying micro-trends (nested subgroups) inside macro-trends.</li>
+            </ul>
+        </div>
+
+        <!-- CONCEPT 3: TREND SCORING -->
+        <div class="concept-block">
+            <div class="concept-header">
+                <h3 class="concept-title">III. The Trend Scoring Formula</h3>
+                <span class="concept-tech">Velocity, Momentum & Decay</span>
+            </div>
+            <p>A cluster's raw count is a poor indicator of trend strength. A static topic (e.g. "cooking recipes") will always have high volume, while a viral, explosive topic (e.g. a new AI model launch) starts with small volume but high velocity.</p>
+            <p>Our Trend Scorer runs periodically to calculate a normalized <strong>Trend Score</strong> using three variables:</p>
+            <div class="formula">
+                Traction = (Volume * Weight) + (Cross_Platform_Multiplier)
+            </div>
+            <p>1. <strong>Velocity (First Derivative):</strong> The rate of change in volume over the past 24 hours. A rapid surge in mentions spikes the velocity component.</p>
+            <p>2. <strong>Momentum (Second Derivative):</strong> The acceleration of growth. If the velocity itself is increasing (e.g. growing 2x faster than the previous hour), the trend gains massive momentum points.</p>
+            <p>3. <strong>Decay Factor:</strong> To keep the feed fresh, scores decay exponentially over time using a half-life formula. If a cluster does not receive new posts, its trend score automatically decays to prevent outdated trends from clogging the dashboards:</p>
+            <div class="formula">
+                Decayed_Score = Current_Score * e^(-Decay_Constant * Time_Elapsed)
+            </div>
+        </div>
+
+        <!-- CONCEPT 4: OPPORTUNITY ENGINE -->
+        <div class="concept-block">
+            <div class="concept-header">
+                <h3 class="concept-title">IV. Opportunity Arbitrage Detectors</h3>
+                <span class="concept-tech">Regional Voids & Cross-Platform Spreads</span>
+            </div>
+            <p>The **Opportunity Engine** analyzes scored clusters to identify high-probability engagement opportunities. It uses three main algorithms:</p>
+            <ul>
+                <li><strong>Regional Gaps:</strong> Compares cluster item counts between regions (e.g. US vs India). If a topic cluster has 5+ items in the US, but 0 or 1 in India, we insert an opportunity of type <code>regional_gap</code>. The creator is notified to adapt this US concept for the Indian market before it breaks locally.</li>
+                <li><strong>Cross-Platform Early:</strong> Monitors YouTube Shorts hashtag crawls. Because YouTube's search and discovery metrics update faster, topics often spike on YT Shorts 24 to 72 hours before they show up on Instagram Reels or TikTok. We flag these as <code>cross_platform_early</code> opportunities.</li>
+                <li><strong>Spam-Shield Deduplication:</strong> To prevent notifying the user about the same opportunity repeatedly, a unique hash is built for each opportunity (cluster ID + detector type) and cached. Re-running the detectors ignores any active opportunity seen in the last 6 hours.</li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- SECTION 4: DATA STACK PHILOSOPHY -->
+    <section>
+        <h2>04 / Decoupled Data Stack Philosophy</h2>
+        <p>Why we choose this exact combination of Redis, Postgres/Timescale, and Object Storage, and how they cooperate.</p>
+        
+        <div class="highlight-grid">
+            <div class="highlight-item">
+                <div class="highlight-title">Redis Streams (raw_events)</div>
+                <div class="highlight-desc">
+                    <strong>Why:</strong> Standard REST APIs or database inserts create tightly coupled synchronous bottlenecks.
+                    <strong>How:</strong> Spiders write raw items directly to Redis Stream <code>raw_events</code> and return in milliseconds. The Processor service consumes this stream asynchronously via a consumer group, ensuring zero lost events if downstream services crash.
+                </div>
+            </div>
+            <div class="highlight-item">
+                <div class="highlight-title">Postgres + TimescaleDB</div>
+                <div class="highlight-desc">
+                    <strong>Why:</strong> Vector databases (like Pinecone or Milvus) are great for searches, but poor for relational structured state (joins, user accounts, and constraints).
+                    <strong>How:</strong> We use standard Postgres with <code>pgvector</code> extension. This lets us perform relational joins on users, opportunities, and trends, while housing embeddings directly inside the <code>content_items</code> table.
+                </div>
+            </div>
+            <div class="highlight-item">
+                <div class="highlight-title">S3 / R2 Object Offloading</div>
+                <div class="highlight-desc">
+                    <strong>Why:</strong> Database indexes become bloated and slow if large text blocks or full scraper JSON payloads are stored inside relational rows.
+                    <strong>How:</strong> The scraper archives the full JSON payload to Cloudflare R2 (S3-compatible) and stores only the R2 file path in Postgres. This keeps database index pages compact, caching more rows in RAM for fast scans.
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 5: BRIGHT ROAD AHEAD -->
+    <section>
+        <h2>05 / Bypassing Scraping Restrictions</h2>
+        <p>Social networks implement strict blocks on automated traffic. Here is how our dynamic spiders bypass these blocks completely logged-out:</p>
+        <div class="grid-2">
+            <div class="card">
+                <h3 class="card-title">Instagram Bypasses</h3>
+                <p class="card-text">
+                    <strong>The Login Wall:</strong> Accessing <code>/explore/</code> or <code>/reels/</code> prompts a login redirect.
+                    <br><br>
+                    <strong>The Solution:</strong> We query public <code>/popular/{tag}/</code> pages. Since these pages do not enforce login, we can scrape them without credentials. We read the trending tag slugs directly from other database trends (cross-pollination). Additionally, we parse captions and creator names directly from the image <code>alt</code> tag in the grid layout, preventing individual page requests.
+                </p>
+            </div>
+            <div class="card">
+                <h3 class="card-title">YouTube Shorts & TikTok Bypasses</h3>
+                <p class="card-text">
+                    <strong>The Blocks:</strong> Standard API scraping is heavily throttled and rate-limited.
+                    <br><br>
+                    <strong>The Solution:</strong> TikTok Creative Center API handles public sound analytics and trending tag list returns without login sessions. YouTube hashtag pages (like <code>#shorts</code> or <code>#trending</code>) contain inline <code>ytInitialData</code> scripts containing fully structured JSON metadata, avoiding page interaction or headless browser DOM rendering.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        CONTENT TREND RADAR • SPECIFICATION DOCUMENT
+    </footer>
+
+</body>
+</html>

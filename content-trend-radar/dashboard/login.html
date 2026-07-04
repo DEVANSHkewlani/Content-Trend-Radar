@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CreatorX — Log In</title>
+  <meta name="description" content="Log in to CreatorX to access your trend dashboard, audio engine, and opportunity radar."/>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <style>
+    * { box-sizing: border-box; }
+    @keyframes pageFadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    body {
+      background: #000; color: #fff;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden; min-height: 100vh;
+      opacity: 0; animation: pageFadeIn 0.4s ease forwards;
+    }
+
+    .page-grid {
+      display: grid; grid-template-columns: 6.2fr 5.8fr;
+      min-height: 100vh;
+    }
+
+    /* LEFT PANEL CONTAINER & SHAPE */
+    .left-panel-container {
+      position: relative;
+      height: 100%;
+      filter: drop-shadow(1px 0px 0px rgba(255, 255, 255, 0.08));
+    }
+    .left-panel {
+      background: linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.35)), url('login_visual.png') no-repeat center center;
+      background-size: cover;
+      display: flex; flex-direction: column;
+      padding: 48px; position: relative; overflow: hidden;
+      clip-path: polygon(0 0, 100% 0, 84% 50%, 100% 100%, 0 100%);
+      height: 100%;
+    }
+    .left-content { position: relative; z-index: 1; display: flex; flex-direction: column; height: 100%; }
+    .left-logo {
+      font-family: 'Outfit', sans-serif; font-weight: 600; font-size: 18px;
+      letter-spacing: -0.02em; color: #fff; text-decoration: none;
+    }
+    .left-main { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: 16px; }
+    .left-headline {
+      font-family: 'Outfit', sans-serif; font-weight: 500;
+      font-size: clamp(28px, 3vw, 42px); line-height: 1.04;
+      letter-spacing: -0.02em; text-transform: uppercase;
+      color: #fff; margin-bottom: 0px;
+    }
+    .left-headline .serif-accent {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-style: italic; font-weight: 400;
+      text-transform: none; letter-spacing: 0em;
+      color: #d9b896; font-size: 0.75em;
+      opacity: 0.95; vertical-align: 0.08em;
+    }
+
+    /* RIGHT PANEL */
+    .right-panel {
+      background: #000;
+      display: flex; flex-direction: column;
+    }
+    .right-topbar {
+      padding: 32px 64px; display: flex; justify-content: flex-end; align-items: center;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .right-topbar-links { display: flex; gap: 32px; }
+    .right-topbar-link {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.14em;
+      text-transform: uppercase; color: rgba(255,255,255,0.35);
+      text-decoration: none; transition: color 0.2s;
+    }
+    .right-topbar-link:hover { color: #fff; }
+    .right-main {
+      flex: 1; display: flex; align-items: center; justify-content: center;
+      padding: 64px;
+    }
+    .form-container { width: 100%; max-width: 420px; }
+    .form-eyebrow {
+      font-size: 9px; font-weight: 700; letter-spacing: 0.25em;
+      text-transform: uppercase; color: rgba(255,255,255,0.25);
+      margin-bottom: 16px;
+    }
+    .form-title {
+      font-family: 'Outfit', sans-serif; font-weight: 500;
+      font-size: 32px; letter-spacing: -0.02em; line-height: 1;
+      text-transform: uppercase; color: #fff; margin-bottom: 8px;
+    }
+    .form-subtitle { font-size: 13px; color: rgba(255,255,255,0.4); margin-bottom: 48px; line-height: 1.5; }
+
+    .form-group { margin-bottom: 24px; }
+    .form-label {
+      display: block; font-size: 9px; font-weight: 700;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      color: rgba(255,255,255,0.35); margin-bottom: 8px;
+    }
+    .form-input {
+      width: 100%; background: #000000 !important;
+      border: 1px solid rgba(255,255,255,0.12) !important;
+      padding: 14px 18px; font-size: 14px; color: #ffffff !important;
+      font-family: 'Inter', sans-serif;
+      outline: none; transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+      border-radius: 10px;
+    }
+    .form-input::placeholder { color: rgba(255,255,255,0.25); }
+    .form-input:focus { 
+      border-color: #e8a87c !important; 
+      background: #000000 !important;
+      box-shadow: 0 0 0 2px rgba(232, 168, 124, 0.25) !important;
+    }
+    .form-input:-webkit-autofill,
+    .form-input:-webkit-autofill:hover, 
+    .form-input:-webkit-autofill:focus {
+      -webkit-text-fill-color: #ffffff !important;
+      -webkit-box-shadow: 0 0 0px 1000px #000000 inset !important;
+      transition: background-color 5000s ease-in-out 0s;
+    }
+    .form-input-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .form-forgot {
+      font-size: 9px; font-weight: 700; letter-spacing: 0.14em;
+      text-transform: uppercase; color: rgba(255,255,255,0.3);
+      text-decoration: none; transition: color 0.2s;
+    }
+    .form-forgot:hover { color: #fff; }
+
+    .form-submit {
+      width: 100%; padding: 16px; background: #fff; color: #000;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.18em;
+      text-transform: uppercase; border: none; cursor: pointer;
+      margin-top: 8px; transition: opacity 0.2s, transform 0.15s;
+      font-family: 'Inter', sans-serif; border-radius: 99px;
+    }
+    .form-submit:hover { opacity: 0.88; }
+    .form-submit:active { transform: scale(0.99); }
+
+    .form-divider {
+      display: flex; align-items: center; gap: 16px;
+      margin: 28px 0;
+    }
+    .form-divider-line { flex: 1; height: 1px; background: rgba(255,255,255,0.07); }
+    .form-divider-text { font-size: 9px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(255,255,255,0.2); }
+
+    .form-social-btn {
+      width: 100%; padding: 14px; background: transparent;
+      border: 1px solid rgba(255,255,255,0.1); color: rgba(255,255,255,0.55);
+      font-size: 11px; font-weight: 600; letter-spacing: 0.12em;
+      text-transform: uppercase; cursor: pointer;
+      font-family: 'Inter', sans-serif; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      transition: border-color 0.2s, color 0.2s;
+    }
+    .form-social-btn:hover { border-color: rgba(255,255,255,0.25); color: #fff; }
+
+    .form-toggle {
+      margin-top: 32px; padding-top: 24px;
+      border-top: 1px solid rgba(255,255,255,0.05);
+      text-align: center; font-size: 12px; color: rgba(255,255,255,0.35);
+    }
+    .form-toggle-btn {
+      background: none; border: none; color: #fff; cursor: pointer;
+      font-size: 12px; font-weight: 600; margin-left: 6px;
+      padding: 0; text-decoration: underline; text-underline-offset: 4px;
+      text-decoration-color: rgba(255,255,255,0.3);
+      font-family: 'Inter', sans-serif;
+      transition: text-decoration-color 0.2s;
+    }
+    .form-toggle-btn:hover { text-decoration-color: #fff; }
+
+    .right-footer {
+      padding: 24px 64px;
+      border-top: 1px solid rgba(255,255,255,0.05);
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 12px;
+    }
+    .right-footer-text { font-size: 10px; color: rgba(255,255,255,0.2); letter-spacing: 0.08em; }
+    .right-footer-links { display: flex; gap: 20px; }
+    .right-footer-link {
+      font-size: 10px; font-weight: 600; letter-spacing: 0.1em;
+      text-transform: uppercase; color: rgba(255,255,255,0.2);
+      text-decoration: none; transition: color 0.2s;
+    }
+    .right-footer-link:hover { color: rgba(255,255,255,0.6); }
+
+    /* HIDDEN */
+    .hidden { display: none !important; }
+
+    @media (max-width: 768px) {
+      .page-grid { grid-template-columns: 1fr; }
+      .left-panel-container { display: none; }
+      .right-topbar { padding: 20px; justify-content: space-between; }
+      .right-main { padding: 40px 20px; }
+      .right-footer { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+
+    <!-- LEFT VISUAL PANEL -->
+    <div class="left-panel-container">
+      <div class="left-panel">
+        <div class="left-content">
+          <a href="landing.html" class="left-logo">CREATORX</a>
+          <div class="left-main">
+            <h2 class="left-headline">
+              Spot Trends<br/>
+              <span class="serif-accent">72 Hours</span><br/>
+              Early.
+            </h2>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT FORM PANEL -->
+    <div class="right-panel">
+      <div class="right-topbar">
+        <div style="font-family:'Outfit',sans-serif;font-weight:600;font-size:16px;letter-spacing:-0.02em;color:#fff;" class="md:hidden">CREATORX</div>
+      </div>
+
+      <div class="right-main">
+        <div class="form-container">
+          <div class="form-eyebrow" id="form-eyebrow">Sign In</div>
+          <h1 class="form-title" id="form-title">Welcome Back</h1>
+          <p class="form-subtitle" id="form-subtitle">Log in to your CreatorX account to access your dashboard.</p>
+
+          <form id="loginForm">
+            <!-- Name (hidden for login) -->
+            <div class="form-group hidden" id="name-group">
+              <label class="form-label" for="name">Full Name</label>
+              <input class="form-input" id="name" type="text" placeholder="Your full name"/>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="email">Email Address</label>
+              <input class="form-input" id="email" type="email" placeholder="you@example.com"/>
+            </div>
+
+            <div class="form-group">
+              <div class="form-input-row">
+                <label class="form-label" id="password-label" for="password" style="margin-bottom:0;">Password</label>
+                <a href="#" class="form-forgot" id="forgot-link">Forgot password?</a>
+              </div>
+              <input class="form-input" id="password" type="password" placeholder="••••••••••"/>
+            </div>
+
+            <!-- Verification OTP (6-digits, hidden by default) -->
+            <div class="form-group hidden" id="otp-group">
+              <label class="form-label" for="otp">Verification OTP (6-digits)</label>
+              <input class="form-input" id="otp" type="text" placeholder="123456" pattern="\d{6}" maxlength="6"/>
+            </div>
+
+            <div class="form-input-row" style="margin-top:-5px;margin-bottom:15px;justify-content:flex-end;">
+              <a href="#" class="form-forgot" id="otp-login-link">Login with OTP</a>
+            </div>
+
+            <button class="form-submit" id="submit-btn" type="submit">Sign In</button>
+          </form>
+
+          <div class="form-divider">
+            <span class="form-divider-line"></span>
+            <span class="form-divider-text">or</span>
+            <span class="form-divider-line"></span>
+          </div>
+
+          <button class="form-social-btn" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="rgba(255,255,255,0.5)"/>
+              <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="rgba(255,255,255,0.5)"/>
+              <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="rgba(255,255,255,0.5)"/>
+              <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="rgba(255,255,255,0.5)"/>
+            </svg>
+            Continue with Google
+          </button>
+
+          <div class="form-toggle">
+            <span id="toggle-text">Don't have an account?</span>
+            <button class="form-toggle-btn" id="toggle-btn">Sign Up</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="right-footer">
+        <span class="right-footer-text">© 2026 CreatorX Analytics</span>
+        <div class="right-footer-links">
+          <a href="#" class="right-footer-link">Privacy</a>
+          <a href="#" class="right-footer-link">Terms</a>
+          <a href="#" class="right-footer-link">Support</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    let formState = 'login'; // 'login' | 'signup' | 'forgot_request' | 'forgot_verify' | 'otp_request' | 'otp_verify'
+
+    const eyebrow = document.getElementById('form-eyebrow');
+    const title = document.getElementById('form-title');
+    const subtitle = document.getElementById('form-subtitle');
+    const nameGroup = document.getElementById('name-group');
+    const passwordInput = document.getElementById('password');
+    const passwordGroup = passwordInput.closest('.form-group');
+    const passwordLabel = document.getElementById('password-label');
+    const forgotLink = document.getElementById('forgot-link');
+    const otpLoginLink = document.getElementById('otp-login-link');
+    const otpGroup = document.getElementById('otp-group');
+    const submitBtn = document.getElementById('submit-btn');
+    const toggleText = document.getElementById('toggle-text');
+    const toggleBtn = document.getElementById('toggle-btn');
+
+    function updateFormState(state) {
+      formState = state;
+      
+      // Reset defaults
+      nameGroup.classList.add('hidden');
+      passwordGroup.classList.remove('hidden');
+      otpGroup.classList.add('hidden');
+      forgotLink.classList.remove('hidden');
+      otpLoginLink.classList.remove('hidden');
+      passwordLabel.textContent = 'Password';
+      
+      document.getElementById('email').disabled = false;
+
+      if (state === 'login') {
+        eyebrow.textContent = 'Sign In';
+        title.textContent = 'Welcome Back';
+        subtitle.textContent = 'Log in to your CreatorX account to access your dashboard.';
+        submitBtn.textContent = 'Sign In';
+        toggleText.textContent = "Don't have an account?";
+        toggleBtn.textContent = 'Sign Up';
+      } else if (state === 'signup') {
+        eyebrow.textContent = 'Create Account';
+        title.textContent = 'Get Started';
+        subtitle.textContent = 'Join 50,000+ creators who use CreatorX to stay ahead.';
+        nameGroup.classList.remove('hidden');
+        submitBtn.textContent = 'Create Account';
+        toggleText.textContent = 'Already have an account?';
+        toggleBtn.textContent = 'Sign In';
+        forgotLink.classList.add('hidden');
+        otpLoginLink.classList.add('hidden');
+      } else if (state === 'forgot_request') {
+        eyebrow.textContent = 'Forgot Password';
+        title.textContent = 'Reset Password';
+        subtitle.textContent = 'Enter your email address and we will send you a 6-digit OTP code to reset your password.';
+        passwordGroup.classList.add('hidden');
+        submitBtn.textContent = 'Request Reset OTP';
+        toggleText.textContent = 'Remembered your password?';
+        toggleBtn.textContent = 'Sign In';
+        forgotLink.classList.add('hidden');
+        otpLoginLink.classList.add('hidden');
+      } else if (state === 'forgot_verify') {
+        eyebrow.textContent = 'Reset Password';
+        title.textContent = 'Enter New Password';
+        subtitle.textContent = 'We sent a 6-digit OTP code to your email. Check your console/log files, and enter it below with your new password.';
+        document.getElementById('email').disabled = true;
+        passwordGroup.classList.remove('hidden');
+        passwordLabel.textContent = 'New Password';
+        otpGroup.classList.remove('hidden');
+        submitBtn.textContent = 'Reset Password';
+        toggleText.textContent = 'Cancel and go back?';
+        toggleBtn.textContent = 'Sign In';
+        forgotLink.classList.add('hidden');
+        otpLoginLink.classList.add('hidden');
+      } else if (state === 'otp_request') {
+        eyebrow.textContent = 'Sign In with OTP';
+        title.textContent = 'Request Login OTP';
+        subtitle.textContent = 'Enter your email address to log in securely via a 6-digit OTP verification code.';
+        passwordGroup.classList.add('hidden');
+        submitBtn.textContent = 'Send Login OTP';
+        toggleText.textContent = 'Use standard password?';
+        toggleBtn.textContent = 'Sign In';
+        forgotLink.classList.add('hidden');
+        otpLoginLink.classList.add('hidden');
+      } else if (state === 'otp_verify') {
+        eyebrow.textContent = 'Verify Login';
+        title.textContent = 'Enter OTP Code';
+        subtitle.textContent = 'We sent a 6-digit OTP to your email. Enter it below to sign in.';
+        document.getElementById('email').disabled = true;
+        passwordGroup.classList.add('hidden');
+        otpGroup.classList.remove('hidden');
+        submitBtn.textContent = 'Verify & Sign In';
+        toggleText.textContent = 'Cancel and go back?';
+        toggleBtn.textContent = 'Sign In';
+        forgotLink.classList.add('hidden');
+        otpLoginLink.classList.add('hidden');
+      }
+    }
+
+    function toggleMode() {
+      if (formState === 'signup') {
+        updateFormState('login');
+      } else {
+        updateFormState('signup');
+      }
+    }
+
+    forgotLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      updateFormState('forgot_request');
+    });
+
+    otpLoginLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      updateFormState('otp_request');
+    });
+
+    toggleBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (formState === 'login') {
+        updateFormState('signup');
+      } else {
+        updateFormState('login');
+      }
+    });
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("email").value;
+      const password = passwordInput.value;
+      const name = document.getElementById("name").value;
+      const otp = document.getElementById("otp").value;
+      
+      let endpoint = "";
+      let payload = {};
+      let nextState = "";
+      
+      if (formState === 'login') {
+        endpoint = "/api/v1/auth/login";
+        payload = { email, password };
+      } else if (formState === 'signup') {
+        endpoint = "/api/v1/auth/register";
+        payload = { email, password, name };
+      } else if (formState === 'forgot_request') {
+        endpoint = "/api/v1/auth/forgot-password/request";
+        payload = { email };
+        nextState = 'forgot_verify';
+      } else if (formState === 'forgot_verify') {
+        endpoint = "/api/v1/auth/forgot-password/reset";
+        payload = { email, otp, new_password: password };
+        nextState = 'login';
+      } else if (formState === 'otp_request') {
+        endpoint = "/api/v1/auth/login-otp/request";
+        payload = { email };
+        nextState = 'otp_verify';
+      } else if (formState === 'otp_verify') {
+        endpoint = "/api/v1/auth/login-otp/verify";
+        payload = { email, otp };
+      }
+      
+      const submitBtn = document.getElementById('submit-btn');
+      const originalText = submitBtn.textContent;
+      submitBtn.textContent = 'Processing...';
+      submitBtn.disabled = true;
+      
+      const BASE_URL = window.location.protocol.startsWith('http') ? '' : 'http://localhost:8000';
+      
+      try {
+        const res = await fetch(`${BASE_URL}${endpoint}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        
+        const isOk = res.ok;
+        const data = await res.json().catch(() => ({}));
+        if (!isOk) {
+          throw new Error(data.detail || "Request failed");
+        }
+        
+        if (nextState) {
+          alert(data.message || "OTP sent successfully!");
+          updateFormState(nextState);
+        } else {
+          // Save to localStorage
+          localStorage.setItem("token", data.token);
+          localStorage.setItem("api_key", data.api_key);
+          localStorage.setItem("email", data.email);
+          localStorage.setItem("name", data.name || "");
+          
+          // Redirect to dashboard
+          window.location.href = "trend.html";
+        }
+      } catch (err) {
+        alert("Authentication Error: " + err.message);
+      } finally {
+        submitBtn.textContent = originalText;
+        submitBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

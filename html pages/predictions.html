@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CreatorX — Predictions</title>
+  <meta name="description" content="Long-range content forecasting for brand cycles and platform shifts. CreatorX predicts what will trend weeks before it happens."/>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <style>
+    * { box-sizing: border-box; }
+    @keyframes pageFadeIn { from{opacity:0;} to{opacity:1;} }
+    @keyframes floatBlob { 0%,100%{transform:translate(0,0) scale(1);} 33%{transform:translate(20px,-15px) scale(1.04);} 66%{transform:translate(-15px,12px) scale(0.97);} }
+    @keyframes shimmer { 0%{left:-100%;} 100%{left:200%;} }
+    body { background:#050505;color:#fff;font-family:'Inter',sans-serif;overflow-x:hidden;opacity:0;animation:pageFadeIn 0.5s ease forwards; }
+    .material-symbols-outlined { font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24; }
+
+    /* --- RADIAL SIDE NAVIGATION --- */
+    .radial-menu-wrapper {
+      position: fixed;
+      left: 0;
+      top: calc(50% - 65px);
+      width: 60px;
+      height: 130px;
+      z-index: 100000;
+      
+      /* Responsive variables */
+      --menu-r: 24vw;
+      --item-size: 5.5vw;
+      --item-min-size: 64px;
+      --item-max-size: 96px;
+      --item-font-size: 1.8vw;
+      --item-font-min-size: 16px;
+    }
+    @media (max-width: 768px) {
+      .radial-menu-wrapper {
+        top: calc(50% - 55px);
+        width: 50px;
+        height: 110px;
+        --menu-r: 42vw;
+        --item-size: 13vw;
+        --item-min-size: 56px;
+        --item-max-size: 72px;
+        --item-font-size: 4.2vw;
+        --item-font-min-size: 14px;
+      }
+    }
+    .radial-menu-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 5, 5, 0.85);
+      backdrop-filter: blur(35px) saturate(150%);
+      -webkit-backdrop-filter: blur(35px) saturate(150%);
+      z-index: -2;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease, backdrop-filter 0.4s ease;
+    }
+    .radial-menu-wrapper.expanded .radial-menu-overlay {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .radial-menu-trigger {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(10, 10, 12, 0.75);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-left: none;
+      border-radius: 0 65px 65px 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 4px 0 28px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      transition: background 0.3s, border-color 0.3s;
+      z-index: 10;
+    }
+    @media (max-width: 768px) {
+      .radial-menu-trigger {
+        border-radius: 0 55px 55px 0;
+      }
+    }
+    .radial-menu-trigger:hover {
+      background: rgba(232, 168, 124, 0.15);
+      border-color: rgba(232, 168, 124, 0.4);
+    }
+    .radial-menu-trigger-icon {
+      color: #e8a87c;
+      font-size: 26px;
+      margin-left: -4px;
+      transition: transform 0.4s;
+    }
+    @media (max-width: 768px) {
+      .radial-menu-trigger-icon {
+        font-size: 22px;
+      }
+    }
+    .radial-menu-container {
+      position: absolute;
+      left: 0;
+      top: 50%; /* Center of the trigger */
+      pointer-events: none;
+      z-index: 5;
+    }
+    .radial-menu-item {
+      position: absolute;
+      
+      /* Dynamic sizes based on viewport */
+      --actual-size: clamp(var(--item-min-size), var(--item-size), var(--item-max-size));
+      width: var(--actual-size);
+      height: var(--actual-size);
+      left: calc(var(--actual-size) / -2);
+      top: calc(var(--actual-size) / -2);
+      
+      border-radius: 50%;
+      background: rgba(10, 10, 12, 0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(255, 255, 255, 0.45);
+      text-decoration: none;
+      opacity: 0;
+      transform: translate(0, 0) scale(0.6);
+      pointer-events: none;
+      transition: transform 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.2), opacity 0.35s, background 0.3s, border-color 0.3s, color 0.3s;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+    }
+    .radial-menu-item:hover, .radial-menu-item.active {
+      background: var(--n-bg);
+      border-color: var(--n-color);
+      color: var(--n-color);
+    }
+    .radial-menu-item.active {
+      box-shadow: 0 0 20px var(--n-bg);
+    }
+    .radial-menu-item .material-symbols-outlined {
+      font-size: calc(var(--actual-size) * 0.45);
+    }
+    .radial-menu-wrapper.expanded .radial-menu-item {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(calc(var(--menu-r) * var(--mx)), calc(var(--menu-r) * var(--my))) scale(1);
+      transition-delay: var(--delay);
+    }
+    /* Hover scale for item */
+    .radial-menu-wrapper.expanded .radial-menu-item:hover {
+      transform: translate(calc(var(--menu-r) * var(--mx)), calc(var(--menu-r) * var(--my))) scale(1.18);
+      z-index: 100;
+    }
+    .radial-menu-label {
+      position: absolute;
+      left: calc(var(--actual-size) + 18px);
+      color: rgba(255, 255, 255, 0.95);
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+      font-size: clamp(var(--item-font-min-size), var(--item-font-size), 28px);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      opacity: 0;
+      transform: translateX(-15px);
+      transition: opacity 0.3s ease, transform 0.3s ease, color 0.3s ease, text-shadow 0.3s ease;
+      pointer-events: none;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+    }
+    .radial-menu-wrapper.expanded .radial-menu-label {
+      opacity: 1;
+      transform: translateX(0);
+      pointer-events: auto;
+    }
+    .radial-menu-item:hover .radial-menu-label {
+      color: var(--n-color) !important;
+      text-shadow: 0 0 15px var(--n-color);
+      transform: scale(1.1) translateX(5px);
+    }
+
+    .floating-brand {
+      position: fixed;
+      top: 24px;
+      left: 32px;
+      z-index: 99;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 600;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+      color: #fff;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      opacity: 0.6;
+      transition: opacity 0.3s;
+    }
+    .floating-brand:hover {
+      opacity: 1;
+    }
+    .floating-brand span {
+      color: #e8a87c;
+    }
+
+    /* PAGE */
+    main { padding-top: 32px; }
+    .hero-wrap { position:relative;overflow:hidden; }
+    .blob { position:absolute;border-radius:50%;filter:blur(100px);pointer-events:none; }
+    .blob-1 { width:560px;height:560px;background:radial-gradient(circle,rgba(150,100,255,0.14) 0%,transparent 70%);top:-100px;right:-80px;animation:floatBlob 14s ease-in-out infinite; }
+    .blob-2 { width:400px;height:400px;background:radial-gradient(circle,rgba(232,168,124,0.09) 0%,transparent 70%);bottom:-40px;left:-80px;animation:floatBlob 18s ease-in-out infinite reverse; }
+    .blob-3 { width:300px;height:300px;background:radial-gradient(circle,rgba(80,200,180,0.06) 0%,transparent 70%);top:60%;right:30%;animation:floatBlob 20s ease-in-out infinite 3s; }
+
+    .page-max { max-width:1280px;margin:0 auto;padding:72px 64px 80px; }
+    .page-eyebrow { font-size:9px;font-weight:700;letter-spacing:0.25em;text-transform:uppercase;color:rgba(255,255,255,0.28);display:flex;align-items:center;gap:12px;margin-bottom:18px; }
+    .page-eyebrow-line { width:28px;height:1px;background:rgba(255,255,255,0.15); }
+    .page-eyebrow-dot { width:5px;height:5px;border-radius:50%;background:#a080ff; }
+    .page-h1 { font-family:'Outfit',sans-serif;font-weight:500;font-size:clamp(44px,5.5vw,76px);line-height:0.96;letter-spacing:-0.02em;text-transform:uppercase;margin-bottom:16px; }
+    .page-h1 .serif { font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-weight:400;text-transform:none;font-size:0.67em;color:#c9a8f5;opacity:0.85;vertical-align:0.06em;letter-spacing:0; }
+    .page-desc { font-size:14px;line-height:1.7;color:rgba(255,255,255,0.4);max-width:580px;margin-bottom:72px; }
+
+    /* HORIZON BAND */
+    .horizon-band {
+      display:flex;align-items:stretch;gap:1px;background:rgba(255,255,255,0.05);
+      border-radius:16px;overflow:hidden;margin-bottom:72px;
+    }
+    .horizon-col { flex:1;padding:32px 28px;display:flex;flex-direction:column;gap:8px;background:#0a0a0a;transition:background 0.3s; }
+    .horizon-col:hover { background:#0e0e0e; }
+    .horizon-col-label { font-size:9px;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:rgba(255,255,255,0.25);margin-bottom:4px; }
+    .horizon-col-num { font-family:'Outfit',sans-serif;font-weight:500;font-size:28px;letter-spacing:-0.01em;color:#fff;line-height:1; }
+    .horizon-col-sub { font-size:11px;color:rgba(255,255,255,0.35);line-height:1.5; }
+    .horizon-col-bar { margin-top:12px;height:3px;border-radius:2px;background:rgba(255,255,255,0.06);position:relative;overflow:hidden; }
+    .horizon-col-fill { height:100%;border-radius:2px; }
+    .horizon-col-fill::after { content:'';position:absolute;top:0;height:100%;width:40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.4),transparent);animation:shimmer 2.5s infinite; }
+
+    /* PREDICTION CARDS */
+    .section-label { font-size:9px;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:rgba(255,255,255,0.28);display:flex;align-items:center;gap:12px;margin-bottom:28px; }
+    .section-label::before { content:'';width:24px;height:1px;background:rgba(255,255,255,0.15);display:block; }
+
+    .pred-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:72px; }
+    .pred-card { padding:32px;border-radius:18px;position:relative;overflow:hidden;cursor:pointer;transition:transform 0.22s; }
+    .pred-card:hover { transform:translateY(-4px); }
+    .pred-gloss { position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,0.08) 0%,transparent 50%);pointer-events:none;border-radius:inherit; }
+    .pred-card-top { display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;position:relative;z-index:1; }
+    .pred-confidence { font-size:9px;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;padding:5px 12px;background:rgba(0,0,0,0.2);backdrop-filter:blur(8px);border-radius:99px;color:#fff;border:1px solid rgba(255,255,255,0.1); }
+    .pred-window { font-size:9px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:rgba(255,255,255,0.5); }
+    .pred-title { font-family:'Outfit',sans-serif;font-weight:500;font-size:20px;line-height:1.15;letter-spacing:-0.015em;text-transform:uppercase;color:#fff;margin-bottom:10px;position:relative;z-index:1; }
+    .pred-body { font-size:12px;line-height:1.65;color:rgba(255,255,255,0.55);margin-bottom:20px;position:relative;z-index:1; }
+    .pred-footer { display:flex;justify-content:space-between;align-items:center;padding-top:16px;border-top:1px solid rgba(255,255,255,0.1);position:relative;z-index:1; }
+    .pred-cat { font-size:9px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:rgba(255,255,255,0.45);display:flex;align-items:center;gap:6px; }
+    .pred-cat-dot { width:5px;height:5px;border-radius:50%; }
+    .pred-arrow { font-size:16px;color:rgba(255,255,255,0.35); }
+
+    /* FORECAST ROWS */
+    .forecast-section { margin-bottom:72px; }
+    .forecast-list { display:flex;flex-direction:column; }
+    .forecast-row { border-top:1px solid rgba(255,255,255,0.06);overflow:hidden;cursor:pointer;transition:background 0.2s; }
+    .forecast-row:last-child { border-bottom:1px solid rgba(255,255,255,0.06); }
+    .forecast-row:hover { background:rgba(255,255,255,0.02); }
+    .forecast-row-main { padding:22px 0;display:flex;align-items:center;justify-content:space-between;gap:20px; }
+    .forecast-row-left { display:flex;align-items:center;gap:20px;flex:1; }
+    .forecast-timeline-badge { font-size:9px;font-weight:700;letter-spacing:0.16em;text-transform:uppercase;padding:5px 12px;border:1px solid rgba(255,255,255,0.08);border-radius:99px;color:rgba(255,255,255,0.55);min-width:80px;text-align:center; }
+    .forecast-info { }
+    .forecast-name { font-family:'Outfit',sans-serif;font-weight:500;font-size:17px;letter-spacing:-0.01em;text-transform:uppercase;color:#fff;margin-bottom:3px; }
+    .forecast-meta { font-size:10px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:rgba(255,255,255,0.25); }
+    .forecast-row-right { display:flex;align-items:center;gap:20px; }
+    .confidence-bar-wrap { display:flex;flex-direction:column;align-items:flex-end;gap:4px;min-width:100px; }
+    .confidence-label { font-size:9px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:rgba(255,255,255,0.28); }
+    .confidence-pct { font-family:'Outfit',sans-serif;font-weight:500;font-size:14px;color:#fff; }
+    .confidence-bar-bg { width:100px;height:2px;background:rgba(255,255,255,0.07);border-radius:1px; }
+    .confidence-bar-fill { height:2px;border-radius:1px; }
+    .forecast-chevron { font-size:20px;color:rgba(255,255,255,0.2);transition:transform 0.3s,color 0.2s; }
+    .forecast-row.active .forecast-chevron { transform:rotate(180deg);color:#a080ff; }
+
+    .forecast-expand { max-height:0;overflow:hidden;transition:max-height 0.4s cubic-bezier(0.4,0,0.2,1); }
+    .forecast-row.active .forecast-expand { max-height:300px; }
+    .forecast-expand-inner { padding:0 0 26px 112px;display:grid;grid-template-columns:1fr 1fr;gap:32px; }
+    .expand-label { font-size:9px;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;color:rgba(255,255,255,0.28);margin-bottom:10px;display:flex;align-items:center;gap:8px; }
+    .expand-label::before { content:'';width:14px;height:1px;background:rgba(255,255,255,0.12);display:block; }
+    .expand-text { font-size:13px;line-height:1.7;color:rgba(255,255,255,0.48); }
+    .expand-tags { display:flex;gap:8px;flex-wrap:wrap;margin-top:14px; }
+    .expand-tag { font-size:9px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;padding:5px 12px;border:1px solid rgba(255,255,255,0.1);color:rgba(255,255,255,0.4);border-radius:99px; }
+    .signal-item { margin-bottom:14px; }
+    .signal-item-label { font-size:9px;color:rgba(255,255,255,0.28);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:4px; }
+    .signal-item-value { font-size:13px;font-weight:700;color:#fff; }
+
+    .load-more { margin-top:44px;display:flex;justify-content:center; }
+    .load-more-btn { font-size:10px;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:rgba(255,255,255,0.4);background:transparent;border:1px solid rgba(255,255,255,0.12);padding:14px 44px;cursor:pointer;font-family:'Inter',sans-serif;border-radius:99px;transition:all 0.2s; }
+    .load-more-btn:hover { border-color:rgba(255,255,255,0.35);color:#fff;background:rgba(255,255,255,0.04); }
+
+    footer { border-top:1px solid rgba(255,255,255,0.05);padding:40px 64px;background:#030303; }
+    .footer-inner { max-width:1280px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px; }
+    .footer-copy { font-size:10px;color:rgba(255,255,255,0.18); }
+    .footer-links { display:flex;gap:24px; }
+    .footer-link { font-size:10px;color:rgba(255,255,255,0.22);text-decoration:none;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;transition:color 0.2s; }
+    .footer-link:hover { color:rgba(255,255,255,0.6); }
+
+    @media (max-width:1024px) { .pred-grid { grid-template-columns:1fr 1fr; } }
+    @media (max-width:768px) {
+      .nav-inner { padding:0 20px; }
+      .nav-links { display:none; }
+      .page-max { padding:48px 20px 64px; }
+      .horizon-band { flex-direction:column; }
+      .pred-grid { grid-template-columns:1fr; }
+      .forecast-expand-inner { grid-template-columns:1fr;gap:20px;padding-left:20px; }
+      footer { padding:24px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- FLOATING BRAND LOGO -->
+  <a href="landing.html" class="floating-brand">
+    <span>&hearts;</span> CreatorX
+  </a>
+
+  <!-- RADIAL SIDE NAVIGATION -->
+  <div class="radial-menu-wrapper" id="radialMenu">
+    <div class="radial-menu-overlay" onclick="toggleRadialMenu()"></div>
+    <div class="radial-menu-trigger" onclick="toggleRadialMenu()">
+      <span class="material-symbols-outlined radial-menu-trigger-icon">chevron_right</span>
+    </div>
+    <div class="radial-menu-container">
+      <a href="trend.html" class="radial-menu-item" style="--mx: 0.616; --my: -0.788; --delay: 0s; --n-color: #ff6b6b; --n-bg: rgba(255, 107, 107, 0.15);">
+        <span class="material-symbols-outlined">trending_up</span>
+        <span class="radial-menu-label">Trends</span>
+      </a>
+      <a href="audio.html" class="radial-menu-item" style="--mx: 0.899; --my: -0.438; --delay: 0.04s; --n-color: #3ca2fa; --n-bg: rgba(60, 162, 250, 0.15);">
+        <span class="material-symbols-outlined">graphic_eq</span>
+        <span class="radial-menu-label">Audio Engine</span>
+      </a>
+      <a href="opportunities.html" class="radial-menu-item" style="--mx: 1.0; --my: 0; --delay: 0.08s; --n-color: #e8a87c; --n-bg: rgba(232, 168, 124, 0.15);">
+        <span class="material-symbols-outlined">explore</span>
+        <span class="radial-menu-label">Opportunities</span>
+      </a>
+      <a href="predictions.html" class="radial-menu-item active" style="--mx: 0.899; --my: 0.438; --delay: 0.12s; --n-color: #a78bfa; --n-bg: rgba(167, 139, 250, 0.15);">
+        <span class="material-symbols-outlined">insights</span>
+        <span class="radial-menu-label">Predictions</span>
+      </a>
+      <a href="profile.html" class="radial-menu-item" style="--mx: 0.616; --my: 0.788; --delay: 0.16s; --n-color: #10b981; --n-bg: rgba(16, 185, 129, 0.15);">
+        <span class="material-symbols-outlined">person</span>
+        <span class="radial-menu-label">Profile & Settings</span>
+      </a>
+    </div>
+  </div>
+
+  <main>
+    <div class="hero-wrap">
+      <div class="blob blob-1"></div>
+      <div class="blob blob-2"></div>
+      <div class="blob blob-3"></div>
+      <div class="page-max" style="padding-bottom:0;">
+        <div class="page-eyebrow">
+          <span class="page-eyebrow-line"></span>
+          <span class="page-eyebrow-dot"></span>
+          Forecasting Engine
+        </div>
+        <h1 class="page-h1">What's <span class="serif">Coming</span><br/>Next.</h1>
+        <p class="page-desc">Our long-range forecasting engine analyzes brand cycles, platform algorithm shifts, and cultural signals to predict what will trend weeks and months ahead — not just tomorrow.</p>
+      </div>
+    </div>
+
+    <div class="page-max" style="padding-top:0;">
+
+      <!-- HORIZON BAND -->
+      <div class="horizon-band">
+        <div class="horizon-col">
+          <div class="horizon-col-label">Next 7 Days</div>
+          <div class="horizon-col-num">12</div>
+          <div class="horizon-col-sub">Predictions currently active</div>
+          <div class="horizon-col-bar"><div class="horizon-col-fill" style="width:85%;background:rgba(232,168,124,0.6);"></div></div>
+        </div>
+        <div class="horizon-col">
+          <div class="horizon-col-label">Next 30 Days</div>
+          <div class="horizon-col-num">28</div>
+          <div class="horizon-col-sub">Medium-term signals detected</div>
+          <div class="horizon-col-bar"><div class="horizon-col-fill" style="width:70%;background:rgba(160,128,255,0.6);"></div></div>
+        </div>
+        <div class="horizon-col">
+          <div class="horizon-col-label">Next 90 Days</div>
+          <div class="horizon-col-num">7</div>
+          <div class="horizon-col-sub">Long-range strategic forecasts</div>
+          <div class="horizon-col-bar"><div class="horizon-col-fill" style="width:45%;background:rgba(80,200,180,0.5);"></div></div>
+        </div>
+        <div class="horizon-col">
+          <div class="horizon-col-label">Avg. Accuracy</div>
+          <div class="horizon-col-num">84%</div>
+          <div class="horizon-col-sub">Verified against outcomes</div>
+          <div class="horizon-col-bar"><div class="horizon-col-fill" style="width:84%;background:rgba(255,255,255,0.25);"></div></div>
+        </div>
+      </div>
+
+      <!-- PREDICTION CARDS — SHORT-TERM -->
+      <div class="section-label">Near-Term Predictions</div>
+      <div class="pred-grid" style="margin-bottom:64px;">
+
+        <div class="pred-card" style="background:linear-gradient(145deg,#1e1428,#120c1c);">
+          <div class="pred-gloss"></div>
+          <div class="pred-card-top">
+            <span class="pred-confidence" style="color:#c9a8f5;">92% Confident</span>
+            <span class="pred-window">~7 Days</span>
+          </div>
+          <div class="pred-title">Raw Footage Aesthetic Will Surge on Reels</div>
+          <div class="pred-body">Unedited, phone-quality footage is being algorithmically boosted by Instagram to counter TikTok's polish. Expect raw "day in the life" style to outperform produced content for 3-4 weeks.</div>
+          <div class="pred-footer">
+            <span class="pred-cat"><span class="pred-cat-dot" style="background:#c9a8f5;"></span> Visual Trend</span>
+            <span class="material-symbols-outlined pred-arrow">north_east</span>
+          </div>
+        </div>
+
+        <div class="pred-card" style="background:linear-gradient(145deg,#1a1008,#0e0804);">
+          <div class="pred-gloss"></div>
+          <div class="pred-card-top">
+            <span class="pred-confidence" style="color:#e8c49c;">88% Confident</span>
+            <span class="pred-window">~10 Days</span>
+          </div>
+          <div class="pred-title">Bollywood Classical Fusion Audio Breakout</div>
+          <div class="pred-body">Three independent remixes of the same 1990s Bollywood track are independently going viral in Japan, UK, and Australia. Pattern matches previous viral audio cycles — Indian market is 8 days behind curve.</div>
+          <div class="pred-footer">
+            <span class="pred-cat"><span class="pred-cat-dot" style="background:#e8a87c;"></span> Audio Forecast</span>
+            <span class="material-symbols-outlined pred-arrow">north_east</span>
+          </div>
+        </div>
+
+        <div class="pred-card" style="background:linear-gradient(145deg,#081a14,#040e0a);">
+          <div class="pred-gloss"></div>
+          <div class="pred-card-top">
+            <span class="pred-confidence" style="color:#80e0c0;">79% Confident</span>
+            <span class="pred-window">~14 Days</span>
+          </div>
+          <div class="pred-title">Finance Content Fatigue on YouTube</div>
+          <div class="pred-body">Audience skip rates for standard "how I made ₹1 Crore" style videos have increased 34% in the last 45 days. Story-led, uncertainty-based finance storytelling is the replacement pattern emerging.</div>
+          <div class="pred-footer">
+            <span class="pred-cat"><span class="pred-cat-dot" style="background:#80e0c0;"></span> Platform Shift</span>
+            <span class="material-symbols-outlined pred-arrow">north_east</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- FORECAST ROWS — MEDIUM/LONG-TERM -->
+      <div class="forecast-section">
+        <div class="section-label">Medium & Long-Range Forecasts</div>
+        <div class="forecast-list">
+
+          <div class="forecast-row" onclick="toggleForecast(this)">
+            <div class="forecast-row-main">
+              <div class="forecast-row-left">
+                <span class="forecast-timeline-badge">30 Days</span>
+                <div>
+                  <div class="forecast-name">AI-Voiceover Podcasting Goes Mainstream</div>
+                  <div class="forecast-meta">Platform: YouTube Long-Form · Category: Tech & Education</div>
+                </div>
+              </div>
+              <div class="forecast-row-right">
+                <div class="confidence-bar-wrap">
+                  <div style="display:flex;justify-content:space-between;width:100%;"><span class="confidence-label">Confidence</span><span class="confidence-pct">74%</span></div>
+                  <div class="confidence-bar-bg"><div class="confidence-bar-fill" style="width:74%;background:rgba(160,128,255,0.6);"></div></div>
+                </div>
+                <span class="material-symbols-outlined forecast-chevron">expand_more</span>
+              </div>
+            </div>
+            <div class="forecast-expand">
+              <div class="forecast-expand-inner">
+                <div>
+                  <div class="expand-label">Forecast Reasoning</div>
+                  <p class="expand-text">YouTube's algorithm is currently rewarding longer watchtime and audio consistency over production value. AI voice tools now match human narration quality. Mid-size creators (50K–500K) who adopt this early will see 2–3x subscriber growth from repurposed written content.</p>
+                  <div class="expand-tags"><span class="expand-tag">YouTube</span><span class="expand-tag">AI Tools</span><span class="expand-tag">Education</span></div>
+                </div>
+                <div>
+                  <div class="expand-label">Leading Signals</div>
+                  <div class="signal-item"><div class="signal-item-label">Tool searches</div><div class="signal-item-value">+240% in 60 days</div></div>
+                  <div class="signal-item"><div class="signal-item-label">Content volume</div><div class="signal-item-value">Low (early adopter window)</div></div>
+                  <div class="signal-item"><div class="signal-item-label">Platform reward</div><div class="signal-item-value">High — watchtime algorithm match</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="forecast-row" onclick="toggleForecast(this)">
+            <div class="forecast-row-main">
+              <div class="forecast-row-left">
+                <span class="forecast-timeline-badge">45 Days</span>
+                <div>
+                  <div class="forecast-name">Short-Form Cooking Shifts to "5 Minute Meals"</div>
+                  <div class="forecast-meta">Platform: Instagram Reels · Category: Food & Lifestyle</div>
+                </div>
+              </div>
+              <div class="forecast-row-right">
+                <div class="confidence-bar-wrap">
+                  <div style="display:flex;justify-content:space-between;width:100%;"><span class="confidence-label">Confidence</span><span class="confidence-pct">82%</span></div>
+                  <div class="confidence-bar-bg"><div class="confidence-bar-fill" style="width:82%;background:rgba(232,168,124,0.6);"></div></div>
+                </div>
+                <span class="material-symbols-outlined forecast-chevron">expand_more</span>
+              </div>
+            </div>
+            <div class="forecast-expand">
+              <div class="forecast-expand-inner">
+                <div>
+                  <div class="expand-label">Forecast Reasoning</div>
+                  <p class="expand-text">Search trend data shows "quick meal" queries increasing sharply post-summer across India, UK, and US. Traditional 30-second cooking Reels are seeing declining engagement while utility-first "exactly 5 minutes" framing is outperforming by 48%. This window is open for 6–8 weeks.</p>
+                  <div class="expand-tags"><span class="expand-tag">Instagram Reels</span><span class="expand-tag">Food</span><span class="expand-tag">Utility Content</span></div>
+                </div>
+                <div>
+                  <div class="expand-label">Leading Signals</div>
+                  <div class="signal-item"><div class="signal-item-label">Search growth</div><div class="signal-item-value">"5-min meal" +180% in 3 weeks</div></div>
+                  <div class="signal-item"><div class="signal-item-label">Engagement rate</div><div class="signal-item-value">Utility-framed +48% vs regular</div></div>
+                  <div class="signal-item"><div class="signal-item-label">Saturation</div><div class="signal-item-value">Very Low — first-mover window</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="forecast-row" onclick="toggleForecast(this)">
+            <div class="forecast-row-main">
+              <div class="forecast-row-left">
+                <span class="forecast-timeline-badge">90 Days</span>
+                <div>
+                  <div class="forecast-name">Creator Economy Shifts from Quantity to Depth</div>
+                  <div class="forecast-meta">Platform: All · Category: Platform Strategy</div>
+                </div>
+              </div>
+              <div class="forecast-row-right">
+                <div class="confidence-bar-wrap">
+                  <div style="display:flex;justify-content:space-between;width:100%;"><span class="confidence-label">Confidence</span><span class="confidence-pct">68%</span></div>
+                  <div class="confidence-bar-bg"><div class="confidence-bar-fill" style="width:68%;background:rgba(80,200,180,0.5);"></div></div>
+                </div>
+                <span class="material-symbols-outlined forecast-chevron">expand_more</span>
+              </div>
+            </div>
+            <div class="forecast-expand">
+              <div class="forecast-expand-inner">
+                <div>
+                  <div class="expand-label">Forecast Reasoning</div>
+                  <p class="expand-text">Multiple platforms are showing algorithmic preference for higher watchtime, saves, and shares over raw view counts. Creators who shift toward fewer, more substantive pieces are consistently outperforming high-volume content creators in follower conversion and brand partnership rates.</p>
+                  <div class="expand-tags"><span class="expand-tag">Platform-Wide</span><span class="expand-tag">Strategy</span><span class="expand-tag">Brand Deals</span></div>
+                </div>
+                <div>
+                  <div class="expand-label">Leading Signals</div>
+                  <div class="signal-item"><div class="signal-item-label">Watchtime weight</div><div class="signal-item-value">Up 34% in algo scores</div></div>
+                  <div class="signal-item"><div class="signal-item-label">Save rate</div><div class="signal-item-value">Now primary engagement signal</div></div>
+                  <div class="signal-item"><div class="signal-item-label">Brand preference</div><div class="signal-item-value">Niche depth > broad reach</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+        <div class="load-more">
+          <button class="load-more-btn">Load All Forecasts →</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <span class="footer-copy">© 2026 CreatorX Analytics — All rights reserved</span>
+      <div class="footer-links">
+        <a href="#" class="footer-link">Privacy</a>
+        <a href="#" class="footer-link">Terms</a>
+        <a href="#" class="footer-link">Support</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    function toggleRadialMenu() {
+      const menu = document.getElementById('radialMenu');
+      menu.classList.toggle('expanded');
+      const triggerIcon = menu.querySelector('.radial-menu-trigger-icon');
+      if (menu.classList.contains('expanded')) {
+        triggerIcon.textContent = 'chevron_left';
+      } else {
+        triggerIcon.textContent = 'chevron_right';
+      }
+    }
+    function toggleForecast(el) { el.classList.toggle('active'); }
+  </script>
+</body>
+</html>

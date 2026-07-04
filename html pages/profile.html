@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CreatorX — Your Profile & Settings</title>
+  <meta name="description" content="Manage your CreatorX profile, subscription, alert thresholds, and developer preferences."/>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <style>
+    * { box-sizing: border-box; }
+    @keyframes pageFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    body {
+      background: #050505; color: #fff;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      opacity: 0; animation: pageFadeIn 0.4s ease forwards;
+    }
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+
+    /* --- RADIAL SIDE NAVIGATION --- */
+    .radial-menu-wrapper {
+      position: fixed;
+      left: 0;
+      top: calc(50% - 65px);
+      width: 60px;
+      height: 130px;
+      z-index: 100000;
+      
+      /* Responsive variables */
+      --menu-r: 24vw;
+      --item-size: 5.5vw;
+      --item-min-size: 64px;
+      --item-max-size: 96px;
+      --item-font-size: 1.8vw;
+      --item-font-min-size: 16px;
+    }
+    @media (max-width: 768px) {
+      .radial-menu-wrapper {
+        top: calc(50% - 55px);
+        width: 50px;
+        height: 110px;
+        --menu-r: 42vw;
+        --item-size: 13vw;
+        --item-min-size: 56px;
+        --item-max-size: 72px;
+        --item-font-size: 4.2vw;
+        --item-font-min-size: 14px;
+      }
+    }
+    .radial-menu-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 5, 5, 0.85);
+      backdrop-filter: blur(35px) saturate(150%);
+      -webkit-backdrop-filter: blur(35px) saturate(150%);
+      z-index: -2;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease, backdrop-filter 0.4s ease;
+    }
+    .radial-menu-wrapper.expanded .radial-menu-overlay {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .radial-menu-trigger {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(10, 10, 12, 0.75);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-left: none;
+      border-radius: 0 65px 65px 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 4px 0 28px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      transition: background 0.3s, border-color 0.3s;
+      z-index: 10;
+    }
+    @media (max-width: 768px) {
+      .radial-menu-trigger {
+        border-radius: 0 55px 55px 0;
+      }
+    }
+    .radial-menu-trigger:hover {
+      background: rgba(232, 168, 124, 0.15);
+      border-color: rgba(232, 168, 124, 0.4);
+    }
+    .radial-menu-trigger-icon {
+      color: #e8a87c;
+      font-size: 26px;
+      margin-left: -4px;
+      transition: transform 0.4s;
+    }
+    @media (max-width: 768px) {
+      .radial-menu-trigger-icon {
+        font-size: 22px;
+      }
+    }
+    .radial-menu-container {
+      position: absolute;
+      left: 0;
+      top: 50%; /* Center of the trigger */
+      pointer-events: none;
+      z-index: 5;
+    }
+    .radial-menu-item {
+      position: absolute;
+      
+      /* Dynamic sizes based on viewport */
+      --actual-size: clamp(var(--item-min-size), var(--item-size), var(--item-max-size));
+      width: var(--actual-size);
+      height: var(--actual-size);
+      left: calc(var(--actual-size) / -2);
+      top: calc(var(--actual-size) / -2);
+      
+      border-radius: 50%;
+      background: rgba(10, 10, 12, 0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(255, 255, 255, 0.45);
+      text-decoration: none;
+      opacity: 0;
+      transform: translate(0, 0) scale(0.6);
+      pointer-events: none;
+      transition: transform 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.2), opacity 0.35s, background 0.3s, border-color 0.3s, color 0.3s;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+    }
+    .radial-menu-item:hover, .radial-menu-item.active {
+      background: var(--n-bg);
+      border-color: var(--n-color);
+      color: var(--n-color);
+    }
+    .radial-menu-item.active {
+      box-shadow: 0 0 20px var(--n-bg);
+    }
+    .radial-menu-item .material-symbols-outlined {
+      font-size: calc(var(--actual-size) * 0.45);
+    }
+    .radial-menu-wrapper.expanded .radial-menu-item {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(calc(var(--menu-r) * var(--mx)), calc(var(--menu-r) * var(--my))) scale(1);
+      transition-delay: var(--delay);
+    }
+    /* Hover scale for item */
+    .radial-menu-wrapper.expanded .radial-menu-item:hover {
+      transform: translate(calc(var(--menu-r) * var(--mx)), calc(var(--menu-r) * var(--my))) scale(1.18);
+      z-index: 100;
+    }
+    .radial-menu-label {
+      position: absolute;
+      left: calc(var(--actual-size) + 18px);
+      color: rgba(255, 255, 255, 0.95);
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+      font-size: clamp(var(--item-font-min-size), var(--item-font-size), 28px);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      opacity: 0;
+      transform: translateX(-15px);
+      transition: opacity 0.3s ease, transform 0.3s ease, color 0.3s ease, text-shadow 0.3s ease;
+      pointer-events: none;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+    }
+    .radial-menu-wrapper.expanded .radial-menu-label {
+      opacity: 1;
+      transform: translateX(0);
+      pointer-events: auto;
+    }
+    .radial-menu-item:hover .radial-menu-label {
+      color: var(--n-color) !important;
+      text-shadow: 0 0 15px var(--n-color);
+      transform: scale(1.1) translateX(5px);
+    }
+
+    .floating-brand {
+      position: fixed;
+      top: 24px;
+      left: 32px;
+      z-index: 99;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 600;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+      color: #fff;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      opacity: 0.6;
+      transition: opacity 0.3s;
+    }
+    .floating-brand:hover {
+      opacity: 1;
+    }
+    .floating-brand span {
+      color: #e8a87c;
+    }
+
+    /* LAYOUT */
+    main { padding-top: 32px; }
+    .hero-wrap { position: relative; overflow: hidden; }
+    .blob { position: absolute; border-radius: 50%; filter: blur(90px); pointer-events: none; }
+    .blob-1 { width: 500px; height: 500px; background: radial-gradient(circle, rgba(140,100,232,0.12) 0%, transparent 70%); top: -100px; right: -60px; }
+    .blob-2 { width: 360px; height: 360px; background: radial-gradient(circle, rgba(232,168,124,0.08) 0%, transparent 70%); bottom: 0; left: -80px; }
+
+    .page-container { max-width: 1280px; margin: 0 auto; padding: 72px 64px 80px; position: relative; z-index: 1; }
+
+    /* PROFILE HEADER */
+    .profile-header {
+      display: grid; grid-template-columns: auto 1fr auto; gap: 40px;
+      align-items: start; padding-bottom: 56px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      margin-bottom: 56px;
+    }
+    .profile-avatar-lg {
+      width: 90px; height: 90px; border-radius: 50%;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.09);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Outfit', sans-serif; font-weight: 500; font-size: 30px;
+      color: rgba(255,255,255,0.7);
+      position: relative;
+    }
+    .avatar-edit {
+      position: absolute; bottom: 0; right: 0;
+      width: 26px; height: 26px; background: #fff; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+    }
+    .avatar-edit .material-symbols-outlined { font-size: 13px; color: #000; }
+    .profile-info { }
+    .profile-name {
+      font-family: 'Outfit', sans-serif; font-weight: 500; font-size: 30px;
+      letter-spacing: -0.02em; color: #fff; line-height: 1;
+      text-transform: uppercase; margin-bottom: 8px;
+    }
+    .profile-name .serif { font-family:'Instrument Serif',Georgia,serif; font-style:italic; font-weight:400; text-transform:none; font-size:0.7em; color:#d9b896; opacity:0.85; display:inline-block; vertical-align:0.04em; }
+    .profile-handle { font-size: 13px; color: rgba(255,255,255,0.35); margin-bottom: 16px; }
+    .profile-badges { display: flex; gap: 8px; flex-wrap: wrap; }
+    .profile-badge {
+      font-size: 9px; font-weight: 700; letter-spacing: 0.16em;
+      text-transform: uppercase; padding: 5px 12px;
+      border: 1px solid rgba(255,255,255,0.1);
+      color: rgba(255,255,255,0.42); border-radius: 99px;
+    }
+    .profile-badge.active-badge {
+      border-color: rgba(232,168,124,0.3); color: #fff;
+      background: rgba(232,168,124,0.05);
+    }
+    .profile-actions { display: flex; flex-direction: column; gap: 8px; align-items: flex-end; }
+    .btn-primary-action {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.14em;
+      text-transform: uppercase; color: #000; background: #fff;
+      border: none; padding: 11px 22px; cursor: pointer; border-radius: 99px;
+      transition: opacity 0.2s; font-family: 'Inter', sans-serif;
+    }
+    .btn-primary-action:hover { opacity: 0.88; }
+    .btn-outline {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.14em;
+      text-transform: uppercase; color: rgba(255,255,255,0.5);
+      background: transparent; border: 1px solid rgba(255,255,255,0.12);
+      padding: 11px 22px; cursor: pointer; border-radius: 99px;
+      transition: border-color 0.2s, color 0.2s; font-family: 'Inter', sans-serif;
+    }
+    .btn-outline:hover { border-color: rgba(255,255,255,0.3); color: #fff; }
+
+    /* STATS ROW */
+    .stats-row {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 16px; margin-bottom: 56px;
+    }
+    .stat-card {
+      background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07);
+      padding: 24px; border-radius: 18px;
+      display: flex; flex-direction: column;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .stat-card:hover { background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.1); }
+    .stat-card-label {
+      font-size: 9px; font-weight: 700; letter-spacing: 0.18em;
+      text-transform: uppercase; color: rgba(255,255,255,0.25);
+      margin-bottom: 10px;
+    }
+    .stat-card-value {
+      font-family: 'Outfit', sans-serif; font-weight: 500;
+      font-size: 32px; letter-spacing: -0.02em; color: #fff;
+      line-height: 1; margin-bottom: 6px;
+    }
+    .stat-card-sub { font-size: 11px; color: rgba(255,255,255,0.3); }
+
+    /* PROFILE BODY */
+    .profile-body { display: grid; grid-template-columns: 7fr 5fr; gap: 48px; }
+
+    /* TABS */
+    .tab-nav { display: flex; gap: 24px; border-bottom: 1px solid rgba(255,255,255,0.06); margin-bottom: 32px; }
+    .tab-btn {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.16em;
+      text-transform: uppercase; color: rgba(255,255,255,0.35);
+      padding: 12px 0; border: none; background: transparent; cursor: pointer;
+      font-family: 'Inter', sans-serif; position: relative; transition: color 0.2s;
+    }
+    .tab-btn:hover { color: #fff; }
+    .tab-btn.active { color: #fff; }
+    .tab-btn.active::after {
+      content: ''; position: absolute; bottom: -1px; left: 0; right: 0;
+      height: 2px; background: #e8a87c;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* FIELDS & PREFS */
+    .section-title {
+      font-size: 9px; font-weight: 700; letter-spacing: 0.2em;
+      text-transform: uppercase; color: rgba(255,255,255,0.28);
+      margin-bottom: 20px; display: flex; align-items: center; gap: 10px;
+    }
+    .section-title-line { width: 24px; height: 1px; background: rgba(255,255,255,0.12); }
+
+    .field-group { margin-bottom: 16px; }
+    .field-label {
+      display: block; font-size: 9px; font-weight: 700;
+      letter-spacing: 0.16em; text-transform: uppercase;
+      color: rgba(255,255,255,0.3); margin-bottom: 6px;
+    }
+    .field-input {
+      width: 100%; background: #000000 !important;
+      border: 1px solid rgba(255,255,255,0.12) !important; padding: 12px 14px;
+      font-size: 13px; color: #ffffff !important; font-family: 'Inter', sans-serif;
+      outline: none; transition: border-color 0.2s, background 0.2s, box-shadow 0.2s; border-radius: 8px;
+    }
+    .field-input:focus { 
+      border-color: #e8a87c !important; 
+      background: #000000 !important;
+      box-shadow: 0 0 0 2px rgba(232, 168, 124, 0.25) !important;
+    }
+    .field-input::placeholder { color: rgba(255,255,255,0.25); }
+    .field-input:-webkit-autofill,
+    .field-input:-webkit-autofill:hover, 
+    .field-input:-webkit-autofill:focus {
+      -webkit-text-fill-color: #ffffff !important;
+      -webkit-box-shadow: 0 0 0px 1000px #000000 inset !important;
+      transition: background-color 5000s ease-in-out 0s;
+    }
+
+    .niche-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    .niche-tag {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.1em;
+      text-transform: uppercase; padding: 6px 14px;
+      border: 1px solid rgba(255,255,255,0.1); color: rgba(255,255,255,0.45);
+      border-radius: 99px; transition: all 0.2s; cursor: pointer;
+    }
+    .niche-tag:hover, .niche-tag.selected { border-color: rgba(255,255,255,0.3); color: #fff; background: rgba(255,255,255,0.03); }
+
+    /* ALERTS PREFS */
+    .slider-group { margin-bottom: 24px; }
+    .slider-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .slider-lbl { font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255,255,255,0.4); }
+    .slider-val { font-size: 13px; font-weight: 700; color: #e8a87c; }
+    input[type="range"] { -webkit-appearance:none; width:100%; height:2px; background:rgba(255,255,255,0.1); border-radius:1px; outline:none; }
+    input[type="range"]::-webkit-slider-thumb { -webkit-appearance:none; background:#fff; width:14px; height:14px; border-radius:50%; cursor:pointer; transition:transform 0.1s; }
+    input[type="range"]::-webkit-slider-thumb:hover { transform:scale(1.15); }
+
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+    .toggle-row:last-child { border-bottom: none; }
+    .toggle-lbl { font-size: 12px; color: rgba(255,255,255,0.55); }
+    .toggle-switch { position: relative; width: 38px; height: 20px; }
+    .toggle-switch input { opacity: 0; width: 0; height: 0; }
+    .toggle-slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); border-radius: 20px; transition: 0.2s; }
+    .toggle-slider:before { position: absolute; content: ""; height: 12px; width: 12px; left: 3px; bottom: 3px; background: rgba(255,255,255,0.4); border-radius: 50%; transition: 0.2s; }
+    .toggle-switch input:checked + .toggle-slider { background: rgba(232,168,124,0.15); border-color: rgba(232,168,124,0.4); }
+    .toggle-switch input:checked + .toggle-slider:before { transform: translateX(18px); background: #e8a87c; }
+
+    /* API SECTION */
+    .api-key-box { background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07); padding:14px; border-radius:10px; text-align:center; margin-bottom:14px; }
+    .api-key-label { font-size:9px; font-weight:700; letter-spacing:0.16em; text-transform:uppercase; color:rgba(255,255,255,0.25); margin-bottom:4px; }
+    .api-key-val { font-family:monospace; font-size:12px; color:rgba(255,255,255,0.55); word-break:break-all; }
+
+    /* ACTIVITY */
+    .activity-list { display: flex; flex-direction: column; }
+    .activity-item { display: flex; gap: 16px; align-items: flex-start; padding: 20px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+    .activity-item:last-child { border-bottom: none; }
+    .activity-icon { width: 34px; height: 34px; flex-shrink: 0; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07); border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+    .activity-icon .material-symbols-outlined { font-size: 15px; color: rgba(255,255,255,0.4); }
+    .activity-text { font-size: 13px; color: rgba(255,255,255,0.55); line-height: 1.5; }
+    .activity-text strong { color: #fff; font-weight: 500; }
+    .activity-time { font-size: 10px; color: rgba(255,255,255,0.22); margin-top: 4px; }
+
+    /* SIDEBAR */
+    .sidebar-card { border: 1px solid rgba(255,255,255,0.07); border-radius: 18px; padding: 28px; margin-bottom: 20px; }
+    .sidebar-card:last-child { margin-bottom: 0; }
+    .sidebar-card-title { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #fff; margin-bottom: 18px; }
+
+    .plan-name { font-family: 'Outfit', sans-serif; font-weight: 600; font-size: 22px; letter-spacing: -0.015em; color: #fff; margin-bottom: 4px; }
+    .plan-desc { font-size: 12px; color: rgba(255,255,255,0.35); margin-bottom: 16px; }
+    .plan-features { margin-bottom: 20px; }
+    .plan-feature { display: flex; align-items: center; gap: 8px; font-size: 12px; color: rgba(255,255,255,0.45); padding: 6px 0; }
+    .plan-feature .material-symbols-outlined { font-size: 13px; color: rgba(255,255,255,0.25); }
+    .btn-upgrade { width:100%; padding:12px; background:#fff; color:#000; font-size:10px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; border:none; cursor:pointer; border-radius:99px; font-family:'Inter',sans-serif; transition:opacity 0.2s; }
+    .btn-upgrade:hover { opacity:0.88; }
+
+    footer { border-top: 1px solid rgba(255,255,255,0.05); padding: 40px 64px; background: #030303; }
+    .footer-inner { max-width: 1280px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .footer-copy { font-size: 10px; color: rgba(255,255,255,0.18); }
+    .footer-links { display: flex; gap: 24px; }
+    .footer-link { font-size: 10px; color: rgba(255,255,255,0.22); text-decoration: none; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; transition: color 0.2s; }
+    .footer-link:hover { color: rgba(255,255,255,0.6); }
+
+    @media (max-width: 1024px) { .profile-body { grid-template-columns: 1fr; } }
+    @media (max-width: 768px) {
+      .nav-inner { padding: 0 20px; }
+      .nav-links { display: none; }
+      .page-container { padding: 48px 20px 64px; }
+      .profile-header { grid-template-columns: auto 1fr; gap: 20px; }
+      .profile-actions { display: none; }
+      .stats-row { grid-template-columns: 1fr 1fr; }
+      footer { padding: 24px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- FLOATING BRAND LOGO -->
+  <a href="landing.html" class="floating-brand">
+    <span>&hearts;</span> CreatorX
+  </a>
+
+  <!-- RADIAL SIDE NAVIGATION -->
+  <div class="radial-menu-wrapper" id="radialMenu">
+    <div class="radial-menu-overlay" onclick="toggleRadialMenu()"></div>
+    <div class="radial-menu-trigger" onclick="toggleRadialMenu()">
+      <span class="material-symbols-outlined radial-menu-trigger-icon">chevron_right</span>
+    </div>
+    <div class="radial-menu-container">
+      <a href="trend.html" class="radial-menu-item" style="--mx: 0.616; --my: -0.788; --delay: 0s; --n-color: #ff6b6b; --n-bg: rgba(255, 107, 107, 0.15);">
+        <span class="material-symbols-outlined">trending_up</span>
+        <span class="radial-menu-label">Trends</span>
+      </a>
+      <a href="audio.html" class="radial-menu-item" style="--mx: 0.899; --my: -0.438; --delay: 0.04s; --n-color: #3ca2fa; --n-bg: rgba(60, 162, 250, 0.15);">
+        <span class="material-symbols-outlined">graphic_eq</span>
+        <span class="radial-menu-label">Audio Engine</span>
+      </a>
+      <a href="opportunities.html" class="radial-menu-item" style="--mx: 1.0; --my: 0; --delay: 0.08s; --n-color: #e8a87c; --n-bg: rgba(232, 168, 124, 0.15);">
+        <span class="material-symbols-outlined">explore</span>
+        <span class="radial-menu-label">Opportunities</span>
+      </a>
+      <a href="predictions.html" class="radial-menu-item" style="--mx: 0.899; --my: 0.438; --delay: 0.12s; --n-color: #a78bfa; --n-bg: rgba(167, 139, 250, 0.15);">
+        <span class="material-symbols-outlined">insights</span>
+        <span class="radial-menu-label">Predictions</span>
+      </a>
+      <a href="profile.html" class="radial-menu-item active" style="--mx: 0.616; --my: 0.788; --delay: 0.16s; --n-color: #10b981; --n-bg: rgba(16, 185, 129, 0.15);">
+        <span class="material-symbols-outlined">person</span>
+        <span class="radial-menu-label">Profile & Settings</span>
+      </a>
+    </div>
+  </div>
+
+  <main>
+    <div class="hero-wrap">
+      <div class="blob blob-1"></div>
+      <div class="blob blob-2"></div>
+      <div class="page-container">
+
+        <!-- PROFILE HEADER -->
+        <div class="profile-header">
+          <div class="profile-avatar-lg">
+            DK
+            <div class="avatar-edit"><span class="material-symbols-outlined">edit</span></div>
+          </div>
+          <div class="profile-info">
+            <div class="profile-name">Devansh K. <span class="serif">Creator</span></div>
+            <div class="profile-handle">@devanshk · creator@example.com</div>
+            <div class="profile-badges">
+              <span class="profile-badge active-badge">Pro Plan</span>
+              <span class="profile-badge">Joined Jan 2026</span>
+              <span class="profile-badge">India</span>
+            </div>
+          </div>
+          <div class="profile-actions">
+            <button class="btn-primary-action" onclick="alert('Profile Saved!')">Save All Settings</button>
+            <button class="btn-outline">Share Link</button>
+          </div>
+        </div>
+
+        <!-- STATS ROW -->
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-card-label">Trends Saved</div>
+            <div class="stat-card-value">142</div>
+            <div class="stat-card-sub">+12 this week</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-label">Audios Saved</div>
+            <div class="stat-card-value">38</div>
+            <div class="stat-card-sub">3 going viral</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-label">Opportunities Used</div>
+            <div class="stat-card-value">27</div>
+            <div class="stat-card-sub">Across 5 niches</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-label">Days Active</div>
+            <div class="stat-card-value">84</div>
+            <div class="stat-card-sub">Since Jan 2026</div>
+          </div>
+        </div>
+
+        <!-- PROFILE BODY -->
+        <div class="profile-body">
+
+          <!-- LEFT: Form Details Tabs -->
+          <div>
+            <div class="tab-nav">
+              <button class="tab-btn active" onclick="switchTab(this, 'profile-tab')">Profile Details</button>
+              <button class="tab-btn" onclick="switchTab(this, 'alerts-tab')">Alert Thresholds</button>
+              <button class="tab-btn" onclick="switchTab(this, 'dev-tab')">Developer Access</button>
+            </div>
+
+            <!-- Tab 1: Profile Details -->
+            <div class="tab-panel active" id="profile-tab">
+              <div style="margin-bottom:32px;">
+                <div class="section-title"><span class="section-title-line"></span> Personal Info</div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+                  <div class="field-group">
+                    <label class="field-label" for="first-name">First Name</label>
+                    <input class="field-input" id="first-name" type="text" value="Devansh"/>
+                  </div>
+                  <div class="field-group">
+                    <label class="field-label" for="last-name">Last Name</label>
+                    <input class="field-input" id="last-name" type="text" value="Kewlani"/>
+                  </div>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="email">Email Address</label>
+                  <input class="field-input" id="email" type="email" value="creator@example.com"/>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="bio">Bio</label>
+                  <textarea class="field-input" id="bio" rows="3" style="resize:vertical;">Content creator exploring tech, AI, and digital trends. Building in public.</textarea>
+                </div>
+              </div>
+
+              <div>
+                <div class="section-title"><span class="section-title-line"></span> Watched Niches</div>
+                <div class="niche-tags">
+                  <span class="niche-tag selected">AI & Technology</span>
+                  <span class="niche-tag selected">SaaS & Startups</span>
+                  <span class="niche-tag selected">Digital Marketing</span>
+                  <span class="niche-tag">Finance & Investing</span>
+                  <span class="niche-tag">Travel & Lifestyle</span>
+                  <span class="niche-tag">Food & Cooking</span>
+                  <span class="niche-tag selected">Creative & Art</span>
+                  <span class="niche-tag">Fitness & Wellness</span>
+                  <span class="niche-tag">Gaming</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab 2: Alert Settings -->
+            <div class="tab-panel" id="alerts-tab">
+              <div class="settings-card" style="border:none; padding:0; margin-bottom:32px;">
+                <div class="section-title"><span class="section-title-line"></span> Alarm Thresholds</div>
+                <div class="slider-group">
+                  <div class="slider-row">
+                    <span class="slider-lbl">Minimum Trend Score</span>
+                    <span class="slider-val" id="score-val">80</span>
+                  </div>
+                  <input type="range" min="0" max="100" value="80" oninput="document.getElementById('score-val').textContent=this.value"/>
+                </div>
+                <div class="slider-group">
+                  <div class="slider-row">
+                    <span class="slider-lbl">Growth Velocity Trigger</span>
+                    <span class="slider-val" id="vel-val">1.5x</span>
+                  </div>
+                  <input type="range" min="5" max="50" value="15" step="1" oninput="document.getElementById('vel-val').textContent=(this.value/10).toFixed(1)+'x'"/>
+                </div>
+              </div>
+
+              <div style="margin-bottom:32px;">
+                <div class="section-title"><span class="section-title-line"></span> Webhook Alert Endpoint</div>
+                <div class="field-group">
+                  <label class="field-label" for="alert-email">Secondary Alert Email</label>
+                  <input class="field-input" id="alert-email" type="email" value="creator-alerts@example.com"/>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="webhook">Custom Webhook POST URL</label>
+                  <input class="field-input" id="webhook" type="text" placeholder="https://api.yourdomain.com/hooks/trends"/>
+                </div>
+              </div>
+
+              <div>
+                <div class="section-title"><span class="section-title-line"></span> Notification Rules</div>
+                <div class="toggle-row">
+                  <span class="toggle-lbl">Daily trend digest email</span>
+                  <label class="toggle-switch"><input type="checkbox" checked/><span class="toggle-slider"></span></label>
+                </div>
+                <div class="toggle-row">
+                  <span class="toggle-lbl">Real-time velocity spike alerts</span>
+                  <label class="toggle-switch"><input type="checkbox" checked/><span class="toggle-slider"></span></label>
+                </div>
+                <div class="toggle-row">
+                  <span class="toggle-lbl">New viral audio alerts</span>
+                  <label class="toggle-switch"><input type="checkbox" checked/><span class="toggle-slider"></span></label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab 3: Developer Access -->
+            <div class="tab-panel" id="dev-tab">
+              <div style="margin-bottom:32px;">
+                <div class="section-title"><span class="section-title-line"></span> API Configuration</div>
+                <div class="api-key-box">
+                  <div class="api-key-label">Active Live Feed API Key</div>
+                  <div class="api-key-val">cx_live_a94f923bcd40a184ef92a83ef2491</div>
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                  <button class="btn-primary-action" style="font-size:9px;" onclick="alert('API Key Copied!')">Copy Key</button>
+                  <button class="btn-outline" style="font-size:9px;" onclick="alert('API Key Regenerated!')">Regenerate Key</button>
+                </div>
+              </div>
+
+              <div>
+                <div class="section-title"><span class="section-title-line"></span> Developer Sandbox URL</div>
+                <div class="field-group">
+                  <label class="field-label" for="sandbox-url">Dev Redirect Endpoint</label>
+                  <input class="field-input" id="sandbox-url" type="text" value="http://localhost:3000/callback"/>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT SIDEBAR -->
+          <div>
+            <!-- Plan Details -->
+            <div class="sidebar-card">
+              <div class="sidebar-card-title">Membership</div>
+              <div class="plan-name">Pro Plan</div>
+              <div class="plan-desc">Full access to all trends, opportunities and long-range predictions.</div>
+              <div class="plan-features">
+                <div class="plan-feature"><span class="material-symbols-outlined">check</span> Unlimited trend saves</div>
+                <div class="plan-feature"><span class="material-symbols-outlined">check</span> Unlimited audio searches</div>
+                <div class="plan-feature"><span class="material-symbols-outlined">check</span> Next 90-day predictions</div>
+              </div>
+              <button class="btn-upgrade">Upgrade to Team</button>
+            </div>
+
+            <!-- Recent Activity list -->
+            <div class="sidebar-card">
+              <div class="sidebar-card-title">Recent Actions</div>
+              <div class="activity-list">
+                <div class="activity-item" style="padding:10px 0;">
+                  <div class="activity-text">Saved trend <strong>Aesthetic Minimalism</strong></div>
+                </div>
+                <div class="activity-item" style="padding:10px 0;">
+                  <div class="activity-text">Saved audio <strong>Cyber Synthwave</strong></div>
+                </div>
+                <div class="activity-item" style="padding:10px 0;">
+                  <div class="activity-text">Analyzed opportunity <strong>Claude Code</strong></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Danger Options -->
+            <div class="sidebar-card" style="border-color:rgba(255,80,80,0.15);">
+              <div class="sidebar-card-title" style="color:rgba(255,80,80,0.6);">Danger Area</div>
+              <button style="width:100%; padding:11px; background:transparent; border:1px solid rgba(255,80,80,0.2); color:rgba(255,80,80,0.6); font-size:10px; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; cursor:pointer; border-radius:99px; transition:all 0.2s;" onmouseover="this.style.borderColor='rgba(255,80,80,0.5)'; this.style.color='rgba(255,80,80,0.9)'" onmouseout="this.style.borderColor='rgba(255,80,80,0.2)'; this.style.color='rgba(255,80,80,0.6)'" onclick="alert('Account deletion request sent!')">Delete Account</button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <span class="footer-copy">© 2026 CreatorX Analytics — All rights reserved</span>
+      <div class="footer-links">
+        <a href="#" class="footer-link">Privacy</a>
+        <a href="#" class="footer-link">Terms</a>
+        <a href="#" class="footer-link">Support</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    function toggleRadialMenu() {
+      const menu = document.getElementById('radialMenu');
+      menu.classList.toggle('expanded');
+      const triggerIcon = menu.querySelector('.radial-menu-trigger-icon');
+      if (menu.classList.contains('expanded')) {
+        triggerIcon.textContent = 'chevron_left';
+      } else {
+        triggerIcon.textContent = 'chevron_right';
+      }
+    }
+
+    // Tab switching
+    function switchTab(btn, tabId) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(tabId).classList.add('active');
+    }
+
+    // Niche tags
+    document.querySelectorAll('.niche-tag').forEach(tag => {
+      tag.addEventListener('click', () => {
+        tag.classList.toggle('selected');
+      });
+    });
+  </script>
+</body>
+</html>

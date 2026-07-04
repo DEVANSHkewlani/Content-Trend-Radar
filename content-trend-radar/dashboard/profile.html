@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CreatorX — Profile</title>
+  <meta name="description" content="Manage your CreatorX developer credentials and view report history."/>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <style>
+    * { box-sizing: border-box; }
+    @keyframes pageFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    body {
+      background: #050505; color: #fff;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      opacity: 0; animation: pageFadeIn 0.4s ease forwards;
+    }
+
+    /* --- RADIAL SIDE NAVIGATION --- */
+    .radial-menu-wrapper {
+      position: fixed;
+      left: 0;
+      top: calc(50% - 65px);
+      width: 60px;
+      height: 130px;
+      z-index: 100000;
+      --menu-r: 24vw;
+      --item-size: 5.5vw;
+      --item-min-size: 64px;
+      --item-max-size: 96px;
+      --item-font-size: 1.8vw;
+      --item-font-min-size: 16px;
+    }
+    @media (max-width: 768px) {
+      .radial-menu-wrapper {
+        top: calc(50% - 55px);
+        width: 50px;
+        height: 110px;
+        --menu-r: 42vw;
+        --item-size: 13vw;
+        --item-min-size: 56px;
+        --item-max-size: 72px;
+        --item-font-size: 4.2vw;
+        --item-font-min-size: 14px;
+      }
+    }
+    .radial-menu-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 5, 5, 0.85);
+      backdrop-filter: blur(35px) saturate(150%);
+      -webkit-backdrop-filter: blur(35px) saturate(150%);
+      z-index: -2;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+    .radial-menu-wrapper.expanded .radial-menu-overlay {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .radial-menu-trigger {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(10, 10, 12, 0.75);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-left: none;
+      border-radius: 0 65px 65px 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 4px 0 28px rgba(0, 0, 0, 0.6);
+      transition: background 0.3s, border-color 0.3s;
+      z-index: 10;
+    }
+    @media (max-width: 768px) {
+      .radial-menu-trigger {
+        border-radius: 0 55px 55px 0;
+      }
+    }
+    .radial-menu-trigger:hover {
+      background: rgba(232, 168, 124, 0.15);
+      border-color: rgba(232, 168, 124, 0.4);
+    }
+    .radial-menu-trigger-icon {
+      color: #e8a87c;
+      font-size: 26px;
+      margin-left: -4px;
+      transition: transform 0.4s;
+    }
+    .radial-menu-container {
+      position: absolute;
+      left: 0;
+      top: 50%;
+      pointer-events: none;
+      z-index: 5;
+    }
+    .radial-menu-item {
+      position: absolute;
+      --actual-size: clamp(var(--item-min-size), var(--item-size), var(--item-max-size));
+      width: var(--actual-size);
+      height: var(--actual-size);
+      left: calc(var(--actual-size) / -2);
+      top: calc(var(--actual-size) / -2);
+      border-radius: 50%;
+      background: rgba(10, 10, 12, 0.85);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(255, 255, 255, 0.45);
+      text-decoration: none;
+      opacity: 0;
+      transform: translate(0, 0) scale(0.6);
+      pointer-events: none;
+      transition: transform 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.2), opacity 0.35s, background 0.3s, border-color 0.3s, color 0.3s;
+    }
+    .radial-menu-item:hover, .radial-menu-item.active {
+      background: var(--n-bg);
+      border-color: var(--n-color);
+      color: var(--n-color);
+    }
+    .radial-menu-item.active {
+      box-shadow: 0 0 20px var(--n-bg);
+    }
+    .radial-menu-item .material-symbols-outlined {
+      font-size: calc(var(--actual-size) * 0.45);
+    }
+    .radial-menu-wrapper.expanded .radial-menu-item {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(calc(var(--menu-r) * var(--mx)), calc(var(--menu-r) * var(--my))) scale(1);
+      transition-delay: var(--delay);
+    }
+    .radial-menu-wrapper.expanded .radial-menu-item:hover {
+      transform: translate(calc(var(--menu-r) * var(--mx)), calc(var(--menu-r) * var(--my))) scale(1.18);
+      z-index: 100;
+    }
+    .radial-menu-label {
+      position: absolute;
+      left: calc(var(--actual-size) + 18px);
+      color: rgba(255, 255, 255, 0.95);
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+      font-size: clamp(var(--item-font-min-size), var(--item-font-size), 28px);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      opacity: 0;
+      transform: translateX(-15px);
+      transition: opacity 0.3s, transform 0.3s;
+      pointer-events: none;
+    }
+    .radial-menu-wrapper.expanded .radial-menu-label {
+      opacity: 1;
+      transform: translateX(0);
+      pointer-events: auto;
+    }
+    .radial-menu-item:hover .radial-menu-label {
+      color: var(--n-color) !important;
+      transform: scale(1.1) translateX(5px);
+    }
+
+    .floating-brand {
+      position: fixed;
+      top: 24px;
+      left: 32px;
+      z-index: 99;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 600;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+      color: #fff;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      opacity: 0.6;
+      transition: opacity 0.3s;
+    }
+    .floating-brand:hover {
+      opacity: 1;
+    }
+    .floating-brand span {
+      color: #e8a87c;
+    }
+
+    /* LAYOUT */
+    main { padding-top: 32px; }
+    .hero-wrap { position: relative; overflow: hidden; }
+    .blob { position: absolute; border-radius: 50%; filter: blur(90px); pointer-events: none; }
+    .blob-1 { width: 500px; height: 500px; background: radial-gradient(circle, rgba(140,100,232,0.12) 0%, transparent 70%); top: -100px; right: -60px; }
+    .blob-2 { width: 360px; height: 360px; background: radial-gradient(circle, rgba(232,168,124,0.08) 0%, transparent 70%); bottom: 0; left: -80px; }
+
+    .page-container { max-width: 1280px; margin: 0 auto; padding: 72px 64px 80px; position: relative; z-index: 1; }
+
+    /* PROFILE HEADER */
+    .profile-header {
+      display: grid; grid-template-columns: auto 1fr auto; gap: 40px;
+      align-items: start; padding-bottom: 56px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      margin-bottom: 56px;
+    }
+    .profile-avatar-lg {
+      width: 90px; height: 90px; border-radius: 50%;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.09);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Outfit', sans-serif; font-weight: 500; font-size: 30px;
+      color: rgba(255,255,255,0.7);
+    }
+    .profile-info { }
+    .profile-name {
+      font-family: 'Outfit', sans-serif; font-weight: 500; font-size: 30px;
+      letter-spacing: -0.02em; color: #fff; line-height: 1;
+      text-transform: uppercase; margin-bottom: 8px;
+    }
+    .profile-name .serif { font-family:'Instrument Serif',Georgia,serif; font-style:italic; font-weight:400; text-transform:none; font-size:0.7em; color:#d9b896; opacity:0.85; display:inline-block; vertical-align:0.04em; }
+    .profile-handle { font-size: 13px; color: rgba(255,255,255,0.35); margin-bottom: 16px; }
+    .profile-badges { display: flex; gap: 8px; flex-wrap: wrap; }
+    .profile-badge {
+      font-size: 9px; font-weight: 700; letter-spacing: 0.16em;
+      text-transform: uppercase; padding: 5px 12px;
+      border: 1px solid rgba(255,255,255,0.1);
+      color: rgba(255,255,255,0.42); border-radius: 99px;
+    }
+    .profile-actions { display: flex; flex-direction: column; gap: 8px; align-items: flex-end; }
+    .btn-outline {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.14em;
+      text-transform: uppercase; color: rgba(255,255,255,0.5);
+      background: transparent; border: 1px solid rgba(255,255,255,0.12);
+      padding: 11px 22px; cursor: pointer; border-radius: 99px;
+      transition: border-color 0.2s, color 0.2s; font-family: 'Inter', sans-serif;
+    }
+    .btn-outline:hover { border-color: rgba(255,255,255,0.3); color: #fff; }
+
+    /* PROFILE BODY */
+    .profile-body { display: grid; grid-template-columns: 7.5fr 4.5fr; gap: 48px; }
+
+    .section-title {
+      font-size: 9px; font-weight: 700; letter-spacing: 0.2em;
+      text-transform: uppercase; color: rgba(255,255,255,0.28);
+      margin-bottom: 20px; display: flex; align-items: center; gap: 10px;
+    }
+    .section-title-line { width: 24px; height: 1px; background: rgba(255,255,255,0.12); }
+
+    .field-group { margin-bottom: 16px; }
+    .field-label {
+      display: block; font-size: 9px; font-weight: 700;
+      letter-spacing: 0.16em; text-transform: uppercase;
+      color: rgba(255,255,255,0.3); margin-bottom: 6px;
+    }
+    .field-input {
+      width: 100%; background: #000000 !important;
+      border: 1px solid rgba(255,255,255,0.12) !important; padding: 12px 14px;
+      font-size: 13px; color: #ffffff !important; font-family: 'Inter', sans-serif;
+      outline: none; transition: border-color 0.2s; border-radius: 8px;
+    }
+    .field-input:focus { border-color: #e8a87c !important; }
+
+    /* API SECTION */
+    .api-key-box { background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07); padding:14px; border-radius:10px; text-align:center; margin-bottom:14px; }
+    .api-key-label { font-size:9px; font-weight:700; letter-spacing:0.16em; text-transform:uppercase; color:rgba(255,255,255,0.25); margin-bottom:4px; }
+    .api-key-val { font-family:monospace; font-size:12px; color:rgba(255,255,255,0.7); word-break:break-all; }
+
+    /* SIDEBAR */
+    .sidebar-card { border: 1px solid rgba(255,255,255,0.07); border-radius: 18px; padding: 28px; margin-bottom: 20px; }
+    .sidebar-card:last-child { margin-bottom: 0; }
+    .sidebar-card-title { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #fff; margin-bottom: 18px; }
+
+    /* HISTORICAL BRIEFS LIST */
+    .brief-list-item {
+      padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,0.05);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .brief-list-item:last-child { border-bottom: none; }
+    .brief-title { font-size: 13px; color: #fff; font-weight: 500; }
+    .brief-meta { font-size: 10px; color: rgba(255,255,255,0.3); margin-top: 2px; }
+    .btn-view-brief { font-size: 10px; color: #e8a87c; font-weight: 600; cursor: pointer; background:none; border:none; text-decoration: underline; }
+
+    footer { border-top: 1px solid rgba(255,255,255,0.05); padding: 40px 64px; background: #030303; }
+    .footer-inner { max-width: 1280px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .footer-copy { font-size: 10px; color: rgba(255,255,255,0.18); }
+
+    /* MODAL */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(5,5,5,0.85);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      z-index: 150000; display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none; transition: opacity 0.3s;
+      padding: 20px;
+    }
+    .modal-overlay.active { opacity: 1; pointer-events: auto; }
+    .modal-container {
+      background: #0d0d11; border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 20px; width: 100%; max-width: 800px; max-height: 80vh;
+      display: flex; flex-direction: column; box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+    }
+    .modal-header {
+      padding: 20px 24px; border-bottom: 1px solid rgba(255,255,255,0.06);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .modal-title { font-family: 'Outfit', sans-serif; font-size: 18px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+    .modal-body { padding: 24px; overflow-y: auto; color: rgba(255,255,255,0.8); line-height: 1.6; font-size: 14px; }
+    .modal-body h1, .modal-body h2, .modal-body h3 { color: #fff; font-family: 'Outfit', sans-serif; font-weight: 600; margin-top: 24px; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.02em; }
+    .modal-body h1 { font-size: 20px; margin-top: 0; }
+    .modal-body h2 { font-size: 16px; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 6px; }
+    .modal-body h3 { font-size: 14px; }
+    .modal-body p { margin-bottom: 16px; }
+    .modal-body ul { list-style: disc; margin-left: 20px; margin-bottom: 16px; }
+    .modal-body li { margin-bottom: 6px; }
+    .modal-body code { background: rgba(255,255,255,0.05); padding: 2px 6px; border-radius: 4px; font-family: monospace; font-size: 12px; }
+
+    @media (max-width: 1024px) { .profile-body { grid-template-columns: 1fr; } }
+    @media (max-width: 768px) {
+      .page-container { padding: 48px 20px 64px; }
+      .profile-header { grid-template-columns: 1fr; gap: 20px; text-align: center; justify-items: center; }
+      .profile-actions { align-items: center; }
+      footer { padding: 24px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- FLOATING BRAND LOGO -->
+  <a href="landing.html" class="floating-brand">
+    <span>&hearts;</span> CreatorX
+  </a>
+
+  <!-- RADIAL SIDE NAVIGATION -->
+  <div class="radial-menu-wrapper" id="radialMenu">
+    <div class="radial-menu-overlay" onclick="toggleRadialMenu()"></div>
+    <div class="radial-menu-trigger" onclick="toggleRadialMenu()">
+      <span class="material-symbols-outlined radial-menu-trigger-icon">chevron_right</span>
+    </div>
+    <div class="radial-menu-container">
+      <a href="trend.html" class="radial-menu-item" style="--mx: 0.616; --my: -0.788; --delay: 0s; --n-color: #ff6b6b; --n-bg: rgba(255, 107, 107, 0.15);">
+        <span class="material-symbols-outlined">trending_up</span>
+        <span class="radial-menu-label">Trends</span>
+      </a>
+      <a href="audio.html" class="radial-menu-item" style="--mx: 0.899; --my: -0.438; --delay: 0.04s; --n-color: #3ca2fa; --n-bg: rgba(60, 162, 250, 0.15);">
+        <span class="material-symbols-outlined">graphic_eq</span>
+        <span class="radial-menu-label">Audio Engine</span>
+      </a>
+      <a href="opportunities.html" class="radial-menu-item" style="--mx: 1.0; --my: 0; --delay: 0.08s; --n-color: #e8a87c; --n-bg: rgba(232, 168, 124, 0.15);">
+        <span class="material-symbols-outlined">explore</span>
+        <span class="radial-menu-label">Opportunities</span>
+      </a>
+      <a href="predictions.html" class="radial-menu-item" style="--mx: 0.899; --my: 0.438; --delay: 0.12s; --n-color: #a78bfa; --n-bg: rgba(167, 139, 250, 0.15);">
+        <span class="material-symbols-outlined">insights</span>
+        <span class="radial-menu-label">Predictions</span>
+      </a>
+      <a href="profile.html" class="radial-menu-item active" style="--mx: 0.616; --my: 0.788; --delay: 0.16s; --n-color: #10b981; --n-bg: rgba(16, 185, 129, 0.15);">
+        <span class="material-symbols-outlined">person</span>
+        <span class="radial-menu-label">Profile</span>
+      </a>
+    </div>
+  </div>
+
+  <main>
+    <div class="hero-wrap">
+      <div class="blob blob-1"></div>
+      <div class="blob blob-2"></div>
+      <div class="page-container">
+
+        <!-- PROFILE HEADER -->
+        <div class="profile-header">
+          <div class="profile-avatar-lg" id="avatar-letters">
+            --
+          </div>
+          <div class="profile-info">
+            <div class="profile-name" id="display-name">Loading...</div>
+            <div class="profile-handle" id="display-email">loading@example.com</div>
+            <div class="profile-badges">
+              <span class="profile-badge active-badge">Creator Member</span>
+              <span class="profile-badge" id="joined-date">Joined recently</span>
+            </div>
+          </div>
+          <div class="profile-actions">
+            <button class="btn-outline" onclick="logout()">Sign Out</button>
+          </div>
+        </div>
+
+        <!-- PROFILE BODY -->
+        <div class="profile-body">
+
+          <!-- LEFT: Details and API keys -->
+          <div>
+            <div style="margin-bottom:48px;">
+              <div class="section-title"><span class="section-title-line"></span> Personal Info</div>
+              <div class="field-group">
+                <label class="field-label">Full Name</label>
+                <input class="field-input" id="profile-name-input" type="text" readonly disabled/>
+              </div>
+              <div class="field-group">
+                <label class="field-label">Email Address</label>
+                <input class="field-input" id="profile-email-input" type="email" readonly disabled/>
+              </div>
+            </div>
+
+            <div>
+              <div class="section-title"><span class="section-title-line"></span> Developer Access</div>
+              <p style="font-size:12px; color:rgba(255,255,255,0.4); margin-bottom:16px; line-height:1.5;">
+                Use your custom API Key to request scored trends, opportunity sheets, and predictions programmatically.
+              </p>
+              <div class="api-key-box">
+                <div class="api-key-label">Active Developer API Key</div>
+                <div class="api-key-val" id="api-key-display">loading_api_key_here...</div>
+              </div>
+              <button class="btn-outline" style="font-size:9px; width:100%;" onclick="copyApiKey()">Copy API Key</button>
+            </div>
+          </div>
+
+          <!-- RIGHT SIDEBAR: History of briefs -->
+          <div>
+            <div class="sidebar-card">
+              <div class="sidebar-card-title">AI Brief History</div>
+              <div id="briefs-history-container" style="max-height: 400px; overflow-y: auto;">
+                <div style="font-size:12px; color:rgba(255,255,255,0.3); text-align:center; padding:20px 0;">
+                  No briefs generated yet.
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- BRIEF VIEW MODAL -->
+  <div class="modal-overlay" id="briefModal" onclick="closeBriefModal()">
+    <div class="modal-container" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modal-brief-title">AI Brief Report</h2>
+        <span class="material-symbols-outlined" style="cursor:pointer;color:rgba(255,255,255,0.4);" onclick="closeBriefModal()">close</span>
+      </div>
+      <div class="modal-body" id="modal-brief-content">
+        <!-- Rendered markdown brief will go here -->
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-inner">
+      <span class="footer-copy">© 2026 CreatorX Analytics — All rights reserved</span>
+    </div>
+  </footer>
+
+  <script>
+    // Redirect if not logged in
+    const token = localStorage.getItem("token");
+    if (!token) {
+      window.location.href = "login.html";
+    }
+    const BASE_URL = window.location.protocol.startsWith('http') ? '' : 'http://localhost:8000';
+
+    function toggleRadialMenu() {
+      const menu = document.getElementById('radialMenu');
+      menu.classList.toggle('expanded');
+      const triggerIcon = menu.querySelector('.radial-menu-trigger-icon');
+      if (menu.classList.contains('expanded')) {
+        triggerIcon.textContent = 'chevron_left';
+      } else {
+        triggerIcon.textContent = 'chevron_right';
+      }
+    }
+
+    function logout() {
+      localStorage.clear();
+      window.location.href = "login.html";
+    }
+
+    async function loadProfile() {
+      try {
+        const res = await fetch(`${BASE_URL}/api/v1/auth/me`, {
+          headers: { "Authorization": `Bearer ${token}` }
+        });
+        if (res.status === 401) {
+          logout();
+          return;
+        }
+        if (!res.ok) throw new Error("Failed to load profile");
+        
+        const data = await res.json();
+        
+        // Populate DOM
+        document.getElementById("display-name").textContent = data.name || "N/A";
+        document.getElementById("display-email").textContent = data.email || "";
+        document.getElementById("profile-name-input").value = data.name || "N/A";
+        document.getElementById("profile-email-input").value = data.email || "";
+        document.getElementById("api-key-display").textContent = data.api_key || "N/A";
+        
+        // Avatar initials
+        if (data.name) {
+          const initials = data.name.split(" ").map(n => n[0]).join("").toUpperCase();
+          document.getElementById("avatar-letters").textContent = initials.slice(0, 2);
+        }
+        
+        // Joined date formatting
+        if (data.created_at) {
+          const d = new Date(data.created_at);
+          document.getElementById("joined-date").textContent = `Joined ${d.toLocaleString('default', { month: 'short' })} ${d.getFullYear()}`;
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    async function loadBriefHistory() {
+      try {
+        const res = await fetch(`${BASE_URL}/api/v1/briefs/history`, {
+          headers: { "Authorization": `Bearer ${token}` }
+        });
+        if (!res.ok) throw new Error("Failed to load brief history");
+        
+        const data = await res.json();
+        const container = document.getElementById("briefs-history-container");
+        container.innerHTML = "";
+        
+        if (!data.history || data.history.length === 0) {
+          container.innerHTML = `<div style="font-size:12px; color:rgba(255,255,255,0.3); text-align:center; padding:20px 0;">No briefs generated yet.</div>`;
+          return;
+        }
+        
+        data.history.forEach(brief => {
+          const div = document.createElement("div");
+          div.className = "brief-list-item";
+          
+          const title = brief.target_name || "Brief Report";
+          const date = new Date(brief.created_at).toLocaleDateString();
+          const typeLabel = brief.brief_type === "trend_brief" ? "Trend" : brief.brief_type === "opportunity_brief" ? "Opportunity" : "Audio";
+          
+          div.innerHTML = `
+            <div>
+              <div class="brief-title">${title}</div>
+              <div class="brief-meta">${typeLabel} · ${date}</div>
+            </div>
+            <button class="btn-view-brief" onclick='viewBrief(${JSON.stringify(brief.content.replace(/'/g, "&apos;").replace(/"/g, "&quot;"))}, "${title.replace(/"/g, "&quot;")}")'>View</button>
+          `;
+          container.appendChild(div);
+        });
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function viewBrief(content, title) {
+      document.getElementById("modal-brief-title").textContent = title;
+      
+      // Basic markdown parsing helper for popup display
+      let html = content
+        .replace(/^# (.*$)/gim, '<h1>$1</h1>')
+        .replace(/^## (.*$)/gim, '<h2>$1</h2>')
+        .replace(/^### (.*$)/gim, '<h3>$1</h3>')
+        .replace(/^\* (.*$)/gim, '<li>$1</li>')
+        .replace(/^- (.*$)/gim, '<li>$1</li>')
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+        .replace(/`(.*?)`/g, '<code>$1</code>')
+        .replace(/\n/g, '<br/>');
+        
+      // Group list elements
+      html = html.replace(/(<li>.*<\/li>)/gim, '<ul>$1<\/ul>');
+      
+      document.getElementById("modal-brief-content").innerHTML = html;
+      document.getElementById("briefModal").classList.add("active");
+    }
+
+    function closeBriefModal() {
+      document.getElementById("briefModal").classList.remove("active");
+    }
+
+    function copyApiKey() {
+      const keyText = document.getElementById("api-key-display").textContent;
+      navigator.clipboard.writeText(keyText).then(() => {
+        alert("API Key copied to clipboard!");
+      }).catch(err => {
+        alert("Failed to copy API key: " + err);
+      });
+    }
+
+    // Initialize
+    loadProfile();
+    loadBriefHistory();
+  </script>
+</body>
+</html>

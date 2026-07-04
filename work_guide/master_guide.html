@@ -1,0 +1,2523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Content Trend Radar — Master Build Guide v3.0</title>
+<meta name="description" content="Complete production-grade build guide for Content Trend Radar: free data sources, Instagram scraping, YouTube Shorts trends, 4 phases, 40 weeks.">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f8f9fc;
+  --surface:#ffffff;
+  --surface2:#f1f3f8;
+  --surface3:#e8ebf2;
+  --border:#dde1ea;
+  --border2:#c8cdd9;
+  --text:#1a1d27;
+  --muted:#5a6075;
+  --faint:#8892a8;
+  --accent:#e84d1c;
+  --accent2:#2563eb;
+  --accent3:#059669;
+  --accent4:#7c3aed;
+  --accent5:#d97706;
+  --phase1:#e84d1c;
+  --phase2:#2563eb;
+  --phase3:#059669;
+  --phase4:#7c3aed;
+  --code-bg:#1e2130;
+  --code-text:#c8d8f0;
+  --inl-bg:#eef1f8;
+  --inl-text:#2563eb;
+  --red:#dc2626;
+  --green:#16a34a;
+  --yellow:#ca8a04;
+  --sidebar-w:268px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;font-size:15px}
+body{font-family:'Inter',sans-serif;color:var(--text);background:var(--bg);line-height:1.7}
+
+/* ── SIDEBAR ── */
+#nav{
+  position:fixed;top:0;left:0;width:var(--sidebar-w);height:100vh;
+  background:var(--surface);border-right:1px solid var(--border);
+  overflow-y:auto;z-index:200;padding-bottom:80px;
+}
+#nav::-webkit-scrollbar{width:3px}
+#nav::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+.nb{padding:18px 18px 14px;border-bottom:1px solid var(--border)}
+.nb .logo{font-family:'Syne',sans-serif;font-size:14px;font-weight:800;color:var(--text);letter-spacing:-.3px}
+.nb .ver{font-family:'DM Mono',monospace;font-size:10px;color:var(--faint);margin-top:3px}
+.nb .badge{display:inline-block;font-family:'DM Mono',monospace;font-size:9px;font-weight:500;padding:2px 8px;border-radius:3px;background:#e84d1c14;color:var(--accent);border:1px solid #e84d1c30;margin-top:6px;letter-spacing:.5px}
+.ns{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--faint);padding:14px 18px 5px}
+.nl{display:flex;align-items:center;gap:8px;padding:6px 18px;font-size:12px;color:var(--muted);text-decoration:none;border-left:2px solid transparent;transition:.12s}
+.nl:hover{color:var(--text);background:var(--surface2)}
+.nl.on{color:var(--text);border-left-color:var(--accent);background:#e84d1c08;font-weight:500}
+.nl .dot{width:5px;height:5px;border-radius:50%;flex-shrink:0;background:var(--border2)}
+.nl.on .dot{background:var(--accent)}
+.wbadge{font-family:'DM Mono',monospace;font-size:9px;color:var(--accent);background:#e84d1c12;border:1px solid #e84d1c28;padding:1px 5px;border-radius:2px;margin-left:auto;white-space:nowrap}
+.wbadge.b{color:var(--accent2);background:#2563eb12;border-color:#2563eb28}
+.wbadge.g{color:var(--accent3);background:#05966912;border-color:#05966928}
+.wbadge.p{color:var(--accent4);background:#7c3aed12;border-color:#7c3aed28}
+
+/* ── MAIN ── */
+main{margin-left:var(--sidebar-w);padding:0 54px 100px;max-width:1100px}
+
+/* ── HERO ── */
+.hero{padding:56px 0 44px;border-bottom:1px solid var(--border);margin-bottom:52px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:'DM Mono',monospace;font-size:10px;font-weight:500;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:18px}
+.eyebrow::after{content:'';flex:1;width:80px;height:1px;background:var(--border)}
+h1{font-family:'Syne',sans-serif;font-size:50px;font-weight:800;line-height:1.04;letter-spacing:-2px;color:var(--text);margin-bottom:14px}
+h1 span{color:var(--accent)}
+.hero-sub{font-size:17px;color:var(--muted);max-width:640px;line-height:1.75;margin-bottom:30px}
+.hstats{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.hstat{background:var(--surface);padding:16px 14px}
+.hstat .n{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;color:var(--text);line-height:1}
+.hstat .l{font-size:10px;color:var(--faint);margin-top:4px;text-transform:uppercase;letter-spacing:1px}
+
+/* ── SECTIONS ── */
+section{margin-bottom:64px;scroll-margin-top:24px}
+h2.st{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:var(--text);letter-spacing:-1px;margin-bottom:4px}
+.rule{height:2px;border-radius:2px;margin:6px 0 22px;background:linear-gradient(90deg,var(--accent),transparent)}
+.rule.b{background:linear-gradient(90deg,var(--accent2),transparent)}
+.rule.g{background:linear-gradient(90deg,var(--accent3),transparent)}
+.rule.p{background:linear-gradient(90deg,var(--accent4),transparent)}
+.rule.y{background:linear-gradient(90deg,var(--accent5),transparent)}
+h3.ss{font-size:16px;font-weight:700;color:var(--text);margin:28px 0 10px;display:flex;align-items:center;gap:10px}
+h3.ss::before{content:'';width:3px;height:15px;border-radius:2px;background:var(--accent);flex-shrink:0}
+h3.ss.b::before{background:var(--accent2)}
+h3.ss.g::before{background:var(--accent3)}
+h3.ss.p::before{background:var(--accent4)}
+h3.ss.y::before{background:var(--accent5)}
+p.bd{font-size:14px;color:var(--muted);line-height:1.85;margin-bottom:12px}
+
+/* ── PHASE CARDS ── */
+.phase-card{border-radius:10px;overflow:hidden;margin-bottom:26px;border:1px solid var(--border);box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.ph-head{padding:22px 26px;display:flex;justify-content:space-between;align-items:flex-start}
+.ph-head h3{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:#fff;margin:0}
+.ph-head p{font-size:13px;color:rgba(255,255,255,.7);margin-top:4px;max-width:500px;line-height:1.55}
+.ph-badge{font-family:'DM Mono',monospace;font-size:11px;padding:3px 10px;border-radius:4px;background:rgba(255,255,255,.18);color:#fff;white-space:nowrap;flex-shrink:0}
+.ph-body{display:grid;grid-template-columns:1fr 1fr 1fr;border-top:1px solid var(--border);background:var(--surface2)}
+.ph-col{padding:16px 18px}
+.ph-col h5{font-size:9px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;color:var(--faint);margin-bottom:10px}
+.ph-col ul{list-style:none}
+.ph-col ul li{font-size:12px;color:var(--muted);padding:3px 0;display:flex;gap:8px;align-items:flex-start}
+.ph-col ul li::before{content:'→';color:var(--accent);flex-shrink:0;font-size:11px;margin-top:2px}
+.p1h{background:linear-gradient(135deg,#b33010,#e84d1c)}
+.p2h{background:linear-gradient(135deg,#1241a8,#2563eb)}
+.p3h{background:linear-gradient(135deg,#047854,#059669)}
+.p4h{background:linear-gradient(135deg,#5b21b6,#7c3aed)}
+
+/* ── CODE ── */
+.codeblock{margin:12px 0 18px;border-radius:8px;overflow:hidden;border:1px solid var(--border);box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.cbhead{background:var(--surface2);border-bottom:1px solid var(--border);padding:7px 16px;display:flex;align-items:center;justify-content:space-between}
+.cbhead .fname{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted)}
+.cbhead .lang{font-family:'DM Mono',monospace;font-size:10px;color:var(--faint);background:var(--surface3);padding:2px 8px;border-radius:3px}
+pre{background:var(--code-bg);padding:18px 20px;font-family:'DM Mono',monospace;font-size:12px;line-height:1.9;overflow-x:auto;color:var(--code-text);margin:0}
+.cm{color:#4a6070;font-style:italic}.ck{color:#fbbf24}.cs{color:#86efac}.cn{color:#a78bfa}.cf{color:#67e8f9}.co{color:#f97316}.ck2{color:#f472b6}
+
+/* ── TERMINAL ── */
+.term{background:#0f1117;border:1px solid #252a38;border-radius:8px;padding:14px 18px;margin:10px 0 16px;font-family:'DM Mono',monospace;font-size:12px;line-height:2;overflow-x:auto}
+.term .p{color:#22d3a0;user-select:none}.term .c{color:#e4e8f0}.term .o{color:#5a7a9a}.term .k{color:#22d3a0}.term .e{color:#ef4444}
+
+/* ── CALLOUTS ── */
+.callout{border-radius:8px;padding:14px 18px;margin:14px 0;border-left:3px solid;font-size:13px;line-height:1.7}
+.callout.info{background:#eff6ff;border-color:var(--accent2);color:#1e40af}
+.callout.warn{background:#fffbeb;border-color:var(--accent5);color:#92400e}
+.callout.ok{background:#f0fdf4;border-color:var(--accent3);color:#14532d}
+.callout.danger{background:#fef2f2;border-color:var(--red);color:#7f1d1d}
+.callout.tip{background:#faf5ff;border-color:var(--accent4);color:#4c1d95}
+.callout.accent{background:#fff7f4;border-color:var(--accent);color:#7c2d12}
+.callout strong{font-weight:700;display:block;margin-bottom:3px;font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+
+/* ── TABLES ── */
+table.t{width:100%;border-collapse:collapse;margin:10px 0 20px;font-size:13px;border-radius:8px;overflow:hidden;border:1px solid var(--border);box-shadow:0 1px 3px rgba(0,0,0,.04)}
+table.t thead tr{background:var(--surface2)}
+table.t thead th{padding:10px 14px;text-align:left;font-size:11px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:var(--faint);border-bottom:1px solid var(--border)}
+table.t tbody tr{border-bottom:1px solid var(--border);background:var(--surface)}
+table.t tbody tr:last-child{border-bottom:none}
+table.t tbody td{padding:10px 14px;vertical-align:top;color:var(--muted);line-height:1.6}
+table.t tbody tr:hover{background:var(--surface2)}
+.kv{width:100%;border-collapse:collapse;margin:10px 0 18px;border-radius:8px;overflow:hidden;border:1px solid var(--border)}
+.kv td{padding:10px 14px;font-size:13px;border-bottom:1px solid var(--border);vertical-align:top;line-height:1.6}
+.kv tr:last-child td{border-bottom:none}
+.kv td:first-child{font-family:'DM Mono',monospace;font-size:11px;color:var(--accent3);background:var(--surface2);width:24%;white-space:nowrap;padding-top:12px;font-weight:500}
+.kv td:last-child{background:var(--surface);color:var(--muted)}
+
+/* ── PIPELINE STEPS ── */
+.pipeline{display:flex;flex-direction:column;gap:2px;margin:14px 0}
+.ps{display:grid;grid-template-columns:38px 175px 1fr 185px;align-items:stretch;border-radius:6px;overflow:hidden;border:1px solid var(--border);min-height:52px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.ps-n{display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-size:14px;font-weight:700;background:var(--surface2);color:var(--accent)}
+.ps-l{display:flex;align-items:center;padding:0 14px;font-size:12px;font-weight:600;background:var(--surface2);border-right:1px solid var(--border);color:var(--text)}
+.ps-d{display:flex;align-items:center;padding:10px 16px;font-size:12px;color:var(--muted);background:var(--surface)}
+.ps-o{display:flex;align-items:center;padding:10px 12px;font-size:11px;color:var(--accent3);background:#f0fdf4;font-family:'DM Mono',monospace;border-left:1px solid var(--border)}
+
+/* ── STACK ── */
+.stack{display:flex;flex-direction:column;gap:2px;margin:14px 0}
+.sl{display:grid;grid-template-columns:150px 1fr;border-radius:6px;overflow:hidden;border:1px solid var(--border);min-height:44px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.sl-n{display:flex;align-items:center;padding:0 14px;font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:#fff}
+.sl-i{display:flex;align-items:center;padding:8px 14px;font-size:12px;color:var(--muted);background:var(--surface);gap:8px;flex-wrap:wrap}
+.stag{background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:2px 8px;border-radius:3px;font-size:11px;font-family:'DM Mono',monospace}
+.stag.free{background:#f0fdf4;border-color:#bbf7d0;color:#15803d}
+.stag.warn{background:#fffbeb;border-color:#fde68a;color:#92400e}
+
+/* ── GRID CARDS ── */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin:14px 0}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:16px 18px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.card.p1t{border-top:3px solid var(--phase1)}
+.card.p2t{border-top:3px solid var(--phase2)}
+.card.p3t{border-top:3px solid var(--phase3)}
+.card h5{font-size:13px;font-weight:700;color:var(--text);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.card p,.card li{font-size:13px;color:var(--muted);line-height:1.65}
+.card ul{padding-left:16px;margin-top:6px}
+.card li{margin-bottom:4px}
+
+/* ── TAGS ── */
+.tag{display:inline-block;padding:2px 8px;border-radius:3px;font-size:10px;font-weight:600;font-family:'DM Mono',monospace;letter-spacing:.3px}
+.tag.free{background:#f0fdf4;color:var(--green);border:1px solid #bbf7d0}
+.tag.paid{background:#fffbeb;color:var(--yellow);border:1px solid #fde68a}
+.tag.p1{background:#fff7f4;color:var(--phase1);border:1px solid #fdd5c8}
+.tag.p2{background:#eff6ff;color:var(--phase2);border:1px solid #bfdbfe}
+.tag.p3{background:#f0fdf4;color:var(--phase3);border:1px solid #bbf7d0}
+.tag.p4{background:#faf5ff;color:var(--phase4);border:1px solid #ddd6fe}
+
+/* INLINE CODE */
+code{font-family:'DM Mono',monospace;font-size:11.5px;background:var(--inl-bg);color:var(--inl-text);padding:1px 6px;border-radius:3px;border:1px solid #c7d7f5}
+
+/* ── FLOW DIAGRAM ── */
+.flow{background:var(--code-bg);border:1px solid #252a38;border-radius:8px;padding:22px 26px;font-family:'DM Mono',monospace;font-size:12px;color:#5a7a9a;line-height:2.1;margin:14px 0;overflow-x:auto}
+.flow .n{color:#e4e8f0;font-weight:500}.flow .a{color:var(--accent)}.flow .g{color:#22d3a0}.flow .b{color:#67e8f9}
+
+/* ── SOURCE BADGE ── */
+.src-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.src-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px 16px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.src-card .ico{font-size:20px;margin-bottom:6px}
+.src-card .sname{font-size:13px;font-weight:700;color:var(--text);margin-bottom:4px}
+.src-card .sdesc{font-size:12px;color:var(--muted);line-height:1.55}
+.src-card .smeta{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.src-card .smeta span{font-family:'DM Mono',monospace;font-size:10px;padding:2px 7px;border-radius:3px;background:var(--surface2);color:var(--faint);border:1px solid var(--border)}
+
+/* ── CHECKLIST ── */
+.chklist{list-style:none;margin:10px 0 18px}
+.chklist li{font-size:13px;color:var(--muted);padding:6px 0;display:flex;align-items:flex-start;gap:10px;border-bottom:1px solid var(--border)}
+.chklist li:last-child{border-bottom:none}
+.chk{width:16px;height:16px;border:2px solid var(--border2);border-radius:3px;flex-shrink:0;margin-top:2px}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:6px}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════ SIDEBAR ══════════════════ -->
+<nav id="nav">
+  <div class="nb">
+    <div class="logo">Content Trend Radar</div>
+    <div class="ver">// Master Build Guide v3.0</div>
+    <div class="badge">FREE-FIRST · ZERO PAID APIS · ALL PLATFORMS</div>
+  </div>
+
+  <div class="ns">Overview</div>
+  <a href="#intro" class="nl"><span class="dot"></span>Introduction &amp; Philosophy</a>
+  <a href="#architecture" class="nl"><span class="dot"></span>System Architecture</a>
+  <a href="#stack" class="nl"><span class="dot"></span>Tech Stack (Free)</a>
+  <a href="#sources" class="nl"><span class="dot"></span>All Data Sources</a>
+  <a href="#instagram" class="nl"><span class="dot"></span>Instagram Deep Dive</a>
+  <a href="#youtube-shorts" class="nl"><span class="dot"></span>YouTube Shorts Trends</a>
+  <a href="#schema" class="nl"><span class="dot"></span>Database Schema</a>
+  <a href="#repo" class="nl"><span class="dot"></span>Repo Structure</a>
+
+  <div class="ns">Phase 1 — MVP <span class="wbadge">Wk 1–8</span></div>
+  <a href="#p1" class="nl"><span class="dot"></span>P1 Overview <span class="wbadge">W1</span></a>
+  <a href="#p1-prereqs" class="nl"><span class="dot"></span>Accounts &amp; Credentials <span class="wbadge">W1</span></a>
+  <a href="#p1-infra" class="nl"><span class="dot"></span>Docker + DB Setup <span class="wbadge">W1</span></a>
+  <a href="#p1-collector" class="nl"><span class="dot"></span>Collector Service <span class="wbadge">W2–4</span></a>
+  <a href="#p1-spiders" class="nl"><span class="dot"></span>All P1 Spiders <span class="wbadge">W2–4</span></a>
+  <a href="#p1-processor" class="nl"><span class="dot"></span>Processor + NLP <span class="wbadge">W5</span></a>
+  <a href="#p1-trending" class="nl"><span class="dot"></span>Trend Engine <span class="wbadge">W5</span></a>
+  <a href="#p1-api" class="nl"><span class="dot"></span>FastAPI Layer <span class="wbadge">W6</span></a>
+  <a href="#p1-dashboard" class="nl"><span class="dot"></span>Next.js Dashboard <span class="wbadge">W7</span></a>
+  <a href="#p1-deploy" class="nl"><span class="dot"></span>Deploy (Free Tier) <span class="wbadge">W8</span></a>
+  <a href="#p1-testing" class="nl"><span class="dot"></span>P1 Testing Strategy <span class="wbadge">W8</span></a>
+  <a href="#p1-done" class="nl"><span class="dot"></span>P1 Done Criteria</a>
+
+  <div class="ns">Phase 2 — Intelligence <span class="wbadge b">Wk 9–18</span></div>
+  <a href="#p2" class="nl"><span class="dot"></span>P2 Overview <span class="wbadge b">W9</span></a>
+  <a href="#p2-embeddings" class="nl"><span class="dot"></span>SBERT Embeddings <span class="wbadge b">W9–10</span></a>
+  <a href="#p2-clustering" class="nl"><span class="dot"></span>HDBSCAN Clustering <span class="wbadge b">W11–12</span></a>
+  <a href="#p2-scoring" class="nl"><span class="dot"></span>4-Metric Scoring <span class="wbadge b">W13</span></a>
+  <a href="#p2-instagram-spider" class="nl"><span class="dot"></span>Instagram Spider <span class="wbadge b">W14</span></a>
+  <a href="#p2-tiktok" class="nl"><span class="dot"></span>TikTok + More Sources <span class="wbadge b">W14</span></a>
+  <a href="#p2-opportunity" class="nl"><span class="dot"></span>Opportunity Engine <span class="wbadge b">W15</span></a>
+  <a href="#p2-auth" class="nl"><span class="dot"></span>Auth + API v2 <span class="wbadge b">W16–17</span></a>
+  <a href="#p2-alerts" class="nl"><span class="dot"></span>Alert Service <span class="wbadge b">W17</span></a>
+  <a href="#p2-done" class="nl"><span class="dot"></span>P2 Done Criteria</a>
+
+  <div class="ns">Phase 3 — Product <span class="wbadge g">Wk 19–28</span></div>
+  <a href="#p3" class="nl"><span class="dot"></span>P3 Overview <span class="wbadge g">W19</span></a>
+  <a href="#p3-forecast" class="nl"><span class="dot"></span>Prophet Forecasting <span class="wbadge g">W19–20</span></a>
+  <a href="#p3-regional" class="nl"><span class="dot"></span>Regional Intelligence <span class="wbadge g">W21–22</span></a>
+  <a href="#p3-audio-trends" class="nl"><span class="dot"></span>Audio &amp; Trending Sounds <span class="wbadge g">W23</span></a>
+  <a href="#p3-billing" class="nl"><span class="dot"></span>Stripe Billing <span class="wbadge g">W24–25</span></a>
+  <a href="#p3-ai-briefs" class="nl"><span class="dot"></span>AI Trend Briefs <span class="wbadge g">W26–28</span></a>
+  <a href="#p3-done" class="nl"><span class="dot"></span>P3 Done Criteria</a>
+
+  <div class="ns">Phase 4 — Scale <span class="wbadge p">Wk 29–40</span></div>
+  <a href="#p4" class="nl"><span class="dot"></span>P4 Overview</a>
+  <a href="#p4-agents" class="nl"><span class="dot"></span>Autonomous Agents</a>
+  <a href="#p4-knowledge" class="nl"><span class="dot"></span>Knowledge Graph</a>
+  <a href="#p4-scale" class="nl"><span class="dot"></span>Infrastructure Scale</a>
+
+  <div class="ns">Reference</div>
+  <a href="#testing" class="nl"><span class="dot"></span>Full Testing Strategy</a>
+  <a href="#errors" class="nl"><span class="dot"></span>Error Handling Patterns</a>
+  <a href="#costs" class="nl"><span class="dot"></span>Zero-Cost Infra Guide</a>
+  <a href="#envvars" class="nl"><span class="dot"></span>All Environment Variables</a>
+</nav>
+
+<!-- ══════════════════ MAIN ══════════════════ -->
+<main>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="eyebrow">// MASTER BUILD GUIDE v3.0 · ALL PHASES · FREE INFRASTRUCTURE</div>
+  <h1>Content Trend<br><span>Radar</span></h1>
+  <p class="hero-sub">The definitive production guide to building a real-time trend intelligence engine. 14+ free data sources including Instagram, TikTok, and YouTube Shorts. Zero paid APIs to start. Complete from environment setup to paying users.</p>
+  <div class="hstats">
+    <div class="hstat"><div class="n">4</div><div class="l">Phases</div></div>
+    <div class="hstat"><div class="n">40</div><div class="l">Weeks</div></div>
+    <div class="hstat"><div class="n">14+</div><div class="l">Free Sources</div></div>
+    <div class="hstat"><div class="n">$0</div><div class="l">API Cost P1</div></div>
+    <div class="hstat"><div class="n">MVP</div><div class="l">Week 8</div></div>
+  </div>
+</div>
+
+<!-- ════ INTRODUCTION ════ -->
+<section id="intro">
+  <h2 class="st">Introduction &amp; Core Philosophy</h2>
+  <div class="rule"></div>
+  <p class="bd">Content Trend Radar collects signals from across the internet — Reddit posts, YouTube Shorts, Instagram Reels trends, TikTok Discover, HackerNews, GitHub, Google Trends — normalizes them into a unified schema, groups semantically similar signals across platforms into trend clusters using SBERT + HDBSCAN, scores each cluster on velocity and momentum, and surfaces actionable content opportunities before trends peak. This is a tool for creators, marketers, and researchers who need to know what's trending before everyone else does.</p>
+  <p class="bd">This guide is built around one principle: <strong>start with zero infrastructure cost</strong>. No Apify. No TikAPI. No paid Twitter/X API. No paid Instagram API. Use free tiers, public endpoints, RSS feeds, and respectful scraping only. Add paid APIs only after revenue exists to cover them.</p>
+  <div class="callout accent">
+    <strong>The Core Differentiator</strong>
+    Collection is 20% of the product. The intelligence layer — embedding, clustering, scoring, opportunity detection — is the other 80%. Anyone can scrape. The defensible moat is the pipeline that turns scattered internet noise into ranked, cross-platform trends a user can act on before the wave breaks.
+  </div>
+  <div class="grid2">
+    <div class="card p1t">
+      <h5>✓ What This Product IS</h5>
+      <ul>
+        <li>A multi-platform trend aggregation engine (Reddit, Instagram, TikTok, YouTube, HN, GitHub, Google Trends)</li>
+        <li>A semantic clustering engine that groups cross-platform signals into unified trends</li>
+        <li>A velocity + momentum scoring system with 15-minute refresh</li>
+        <li>An opportunity detector that ranks content gaps before they close</li>
+        <li>A regional intelligence system (trend in US not yet in IN = opportunity)</li>
+        <li>An audio trend tracker (trending sounds on Instagram/TikTok)</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h5>✗ What This Product is NOT</h5>
+      <ul>
+        <li>Not dependent on paid social media APIs to function</li>
+        <li>Not a content creator or scheduler</li>
+        <li>Not a replacement for Google Trends (consumes it as a signal)</li>
+        <li>Not a real-time stream processor — batch + incremental is the model</li>
+        <li>Not using Apify, Phantombuster, TikAPI, or any paid scraping service</li>
+        <li>Not building Stripe billing until Phase 3 (after proving value first)</li>
+      </ul>
+    </div>
+  </div>
+  <h3 class="ss">Engineering Principles — Non-Negotiable</h3>
+  <table class="kv">
+    <tr><td>Never discard raw data</td><td>Every raw API response, every scraped page — archive to Cloudflare R2 before processing. Processing logic will change. Raw data is irreplaceable. R2 gives 10 GB free.</td></tr>
+    <tr><td>Fail loudly</td><td>Every spider, processor, and worker must log errors with full context as structured JSON. Silent failures in a data pipeline cause corrupted trends that are impossible to diagnose 48 hours later.</td></tr>
+    <tr><td>Idempotent operations</td><td>Every pipeline step must be safe to run twice on the same data. Use content hashes for deduplication. Use INSERT ... ON CONFLICT DO NOTHING everywhere.</td></tr>
+    <tr><td>Separate concerns via queue</td><td>Collection, processing, clustering, scoring, and API are independent services. They talk through Redis Streams. They can be paused, restarted, and scaled without affecting each other.</td></tr>
+    <tr><td>Language-aware from day one</td><td>Detect language at ingestion using langdetect. Route to English SBERT model (all-MiniLM-L6-v2) or multilingual model (paraphrase-multilingual-MiniLM-L12-v2). Retrofitting this later requires re-embedding everything.</td></tr>
+    <tr><td>Respect rate limits</td><td>Every spider must have a per-domain delay and exponential backoff on 429s. Being blocked by a platform removes that signal permanently. Polite scraping is long-term scraping.</td></tr>
+  </table>
+</section>
+
+<!-- ════ ARCHITECTURE ════ -->
+<section id="architecture">
+  <h2 class="st">System Architecture</h2>
+  <div class="rule"></div>
+  <p class="bd">Nine independent services connected through Redis Streams (message queue) and a shared PostgreSQL database. No service calls another service's HTTP endpoint in the hot path — all inter-service communication goes through the queue or the database. This means every service can be developed, deployed, paused, and scaled independently.</p>
+  <div class="flow">
+<span class="n">┌─────────────────────────────────────────────────────────────────────────────┐</span>
+<span class="n">│                        FREE INTERNET SOURCES                               │</span>
+<span class="n">│  Reddit · HackerNews · YouTube RSS · Instagram (Playwright) · TikTok       │</span>
+<span class="n">│  Google Trends · GitHub Trending · Product Hunt · ArXiv · News RSS         │</span>
+<span class="n">│  Wikipedia Pageviews · Stack Overflow · Pinterest (P3) · Nitter RSS        │</span>
+<span class="n">└───────────────────────────────┬─────────────────────────────────────────────┘</span>
+                                <span class="a">▼  APScheduler triggers each spider on schedule</span>
+<span class="n">┌─────────────────────────────────────────────────────────────────────────────┐</span>
+<span class="n">│                  COLLECTOR SERVICE (Scrapy + APScheduler)                  │</span>
+<span class="n">│  Per-source spiders → RawEvent (Pydantic) → Redis Stream "raw_events"      │</span>
+<span class="n">│  Raw JSON → Cloudflare R2 (free 10GB archive) · pipeline_health updated    │</span>
+<span class="n">└──────────────────┬────────────────────────────────────────────────────────  ┘</span>
+                   <span class="a">▼  Redis Stream: raw_events (consumer group)</span>
+<span class="n">┌─────────────────────────────────────────────────────────────────────────────┐</span>
+<span class="n">│                  PROCESSOR SERVICE (2 consumer workers)                    │</span>
+<span class="n">│  langdetect → route SBERT model · clean HTML · percentile-normalize eng.   │</span>
+<span class="n">│  spaCy NER + KeyBERT keywords · deduplicate · embed · write content_items  │</span>
+<span class="n">└──────────────────────────────┬──────────────────────────────────────────────┘</span>
+                               <span class="a">▼  PostgreSQL: content_items</span>
+<span class="n">┌─────────────────────────────────────────────────────────────────────────────┐</span>
+<span class="n">│                  CLUSTERER SERVICE (hourly, 48h sliding window)            │</span>
+<span class="n">│  Load embeddings → UMAP 384→10 dim → HDBSCAN → label clusters → save      │</span>
+<span class="n">└────────────────────────────────┬────────────────────────────────────────────┘</span>
+                                 <span class="a">▼  PostgreSQL: trend_clusters</span>
+<span class="n">┌─────────────────────────────────────────────────────────────────────────────┐</span>
+<span class="n">│                  TREND ENGINE (every 15 minutes)                           │</span>
+<span class="n">│  velocity · momentum · engagement · source_diversity → trend_scores        │</span>
+<span class="n">│  status: emerging → growing → exploding → mature → declining               │</span>
+<span class="n">└──────────┬────────────────────────────────┬────────────────────────────────┘</span>
+           <span class="a">▼</span>                              <span class="a">▼</span>
+<span class="n">┌──────────────────────┐   ┌──────────────────────────────────────────────────┐</span>
+<span class="n">│  OPPORTUNITY ENGINE  │   │   ALERT SERVICE · EMAIL · PUSH (Phase 2+)        │</span>
+<span class="n">│  (Phase 2+)          │   │                                                  │</span>
+<span class="n">└──────────────────────┘   └──────────────────────────────────────────────────┘</span>
+                                            <span class="a">▼</span>
+<span class="n">┌─────────────────────────────────────────────────────────────────────────────┐</span>
+<span class="n">│              FastAPI REST API (Redis-cached · rate-limited · JWT P2+)      │</span>
+<span class="n">└───────────────────────────────────┬─────────────────────────────────────────┘</span>
+                                    <span class="a">▼</span>
+<span class="n">┌─────────────────────────────────────────────────────────────────────────────┐</span>
+<span class="n">│              Next.js Dashboard (Vercel free tier · SSR + SWR polling)     │</span>
+<span class="n">└─────────────────────────────────────────────────────────────────────────────┘</span>
+  </div>
+
+  <h3 class="ss">Service Responsibility Summary</h3>
+  <div class="pipeline">
+    <div class="ps"><div class="ps-n">1</div><div class="ps-l">Collector</div><div class="ps-d">Each spider runs on its own APScheduler interval. Outputs a RawEvent Pydantic model, archives raw JSON to Cloudflare R2, pushes to Redis Stream "raw_events", updates pipeline_health table.</div><div class="ps-o">→ raw_events stream</div></div>
+    <div class="ps"><div class="ps-n">2</div><div class="ps-l">Processor</div><div class="ps-d">2 Redis Stream consumer workers (same consumer group). Detect language → clean HTML → percentile-normalize engagement → spaCy NER + KeyBERT → SBERT embed → deduplicate by content_hash → write content_items. XACK only on success.</div><div class="ps-o">→ content_items table</div></div>
+    <div class="ps"><div class="ps-n">3</div><div class="ps-l">Clusterer</div><div class="ps-d">Runs hourly. Loads 48h of embeddings. UMAP 384→10 dims. HDBSCAN clusters. Labels with top keywords (P1) or GPT-4o-mini (P2). Saves trend_clusters. Updates content_items.cluster_id.</div><div class="ps-o">→ trend_clusters table</div></div>
+    <div class="ps"><div class="ps-n">4</div><div class="ps-l">Trend Engine</div><div class="ps-d">Runs every 15 min. Reads cluster sizes over time windows. Calculates velocity (item growth rate), momentum (velocity acceleration), log-scaled engagement, source diversity. Writes composite 0–100 score to trend_scores.</div><div class="ps-o">→ trend_scores table</div></div>
+    <div class="ps"><div class="ps-n">5</div><div class="ps-l">Opportunity Engine</div><div class="ps-d">Phase 2+. Reads trend_scores. Finds early-mover opportunities, platform gaps (trending on 2 platforms but not others), regional gaps (strong US/UK but weak IN/BR). Writes to opportunities table.</div><div class="ps-o">→ opportunities table</div></div>
+    <div class="ps"><div class="ps-n">6</div><div class="ps-l">Alert Service</div><div class="ps-d">Phase 2+. Watches trend_scores for threshold breaches per user watchlist. Sends email via Resend (3k emails/mo free). Respects alert_log to prevent duplicate alerts within 24h.</div><div class="ps-o">→ notifications</div></div>
+    <div class="ps"><div class="ps-n">7</div><div class="ps-l">Prediction Engine</div><div class="ps-d">Phase 3+. Runs daily. Facebook Prophet on each cluster's 30-day score history. Generates 7-day forecast with confidence intervals. Requires ≥14 data points (2 weeks minimum).</div><div class="ps-o">→ trend_forecasts</div></div>
+    <div class="ps"><div class="ps-n">8</div><div class="ps-l">FastAPI</div><div class="ps-d">REST API. Redis-cached responses (20-min TTL for leaderboard, 5-min for feeds). Rate-limited by tier. API-key auth in P1, JWT + refresh tokens in P2+. Never calls other services directly.</div><div class="ps-o">→ JSON API</div></div>
+    <div class="ps"><div class="ps-n">9</div><div class="ps-l">Next.js</div><div class="ps-d">Dashboard deployed to Vercel free tier. SSR for SEO landing pages. Client SWR polling for live trend leaderboard (30s interval). TypeScript + Tailwind CSS.</div><div class="ps-o">→ UI</div></div>
+  </div>
+</section>
+
+<!-- ════ TECH STACK ════ -->
+<section id="stack">
+  <h2 class="st">Tech Stack — Free-First Decisions</h2>
+  <div class="rule"></div>
+  <p class="bd">Every technology choice below is deliberate and justified. Free-tier items are marked. Paid items show their monthly cost and the phase when they are needed. Do not over-build — defer everything marked Phase 2+ until Phase 1 is stable.</p>
+  <div class="stack">
+    <div class="sl"><div class="sl-n" style="background:#92400e">Collection</div><div class="sl-i"><span class="stag free">Scrapy 2.11</span><span class="stag free">APScheduler 3.x</span><span class="stag free">PRAW (Reddit)</span><span class="stag free">feedparser (RSS)</span><span class="stag free">pytrends</span><span class="stag free">httpx async</span><span class="stag free">BeautifulSoup4</span><span class="stag">Playwright (P2, JS scraping)</span></div></div>
+    <div class="sl"><div class="sl-n" style="background:#15803d">NLP &amp; ML</div><div class="sl-i"><span class="stag free">sentence-transformers (SBERT)</span><span class="stag free">all-MiniLM-L6-v2 (English)</span><span class="stag free">multilingual-MiniLM-L12-v2</span><span class="stag free">langdetect</span><span class="stag free">KeyBERT</span><span class="stag free">spaCy en_core_web_sm</span><span class="stag free">HDBSCAN</span><span class="stag free">UMAP-learn</span><span class="stag">Prophet (P3+)</span></div></div>
+    <div class="sl"><div class="sl-n" style="background:#1e40af">Database</div><div class="sl-i"><span class="stag free">PostgreSQL 15 + TimescaleDB</span><span class="stag free">pgvector (HNSW index)</span><span class="stag free">Neon.tech free 0.5GB (P1–2)</span><span class="stag warn">Supabase Pro $25/mo (P3+)</span></div></div>
+    <div class="sl"><div class="sl-n" style="background:#5b21b6">Queue / Cache</div><div class="sl-i"><span class="stag free">Redis Streams (message queue)</span><span class="stag free">Redis response cache</span><span class="stag warn">Upstash $10/mo — DON'T use free tier (exhausted in hours)</span><span class="stag free">Self-host Redis in Railway instance instead</span></div></div>
+    <div class="sl"><div class="sl-n" style="background:#b45309">Storage</div><div class="sl-i"><span class="stag free">Cloudflare R2 — 10GB free (raw archive)</span><span class="stag free">boto3 S3-compatible client</span></div></div>
+    <div class="sl"><div class="sl-n" style="background:#0f766e">API</div><div class="sl-i"><span class="stag free">FastAPI 0.111+</span><span class="stag free">Pydantic v2</span><span class="stag free">SQLAlchemy 2.x async</span><span class="stag free">slowapi rate limiting</span><span class="stag free">python-jose JWT (P2+)</span><span class="stag free">structlog</span></div></div>
+    <div class="sl"><div class="sl-n" style="background:#1e40af">Frontend</div><div class="sl-i"><span class="stag free">Next.js 14 App Router</span><span class="stag free">TypeScript</span><span class="stag free">Tailwind CSS</span><span class="stag free">Recharts</span><span class="stag free">SWR data fetching</span><span class="stag free">Vercel free tier</span></div></div>
+    <div class="sl"><div class="sl-n" style="background:#374151">Deploy / Ops</div><div class="sl-i"><span class="stag free">Docker + docker-compose (local dev)</span><span class="stag warn">Railway $5/service/mo</span><span class="stag free">GitHub Actions CI/CD</span><span class="stag free">Sentry free tier (errors)</span></div></div>
+  </div>
+  <div class="callout warn">
+    <strong>Critical: Self-host Redis in Phase 1</strong>
+    Upstash free tier = 10,000 Redis commands/day. With Redis Streams, every XADD + XREAD + XACK = 3 commands. At 500 items/day collected, you exhaust the free tier by noon on day 1. Instead: run Redis inside the same Railway instance as your collector. One Railway service ($5/mo) runs both APScheduler + Redis sidecar. This keeps P1 total cost at $5–10/mo.
+  </div>
+  <div class="callout warn">
+    <strong>Critical: YouTube RSS, not Data API v3</strong>
+    YouTube Data API v3 free quota = 10,000 units/day. One search = 100 units = 100 max searches/day. This runs out in 2 hours of collection. Instead: use YouTube's free RSS feed (<code>youtube.com/feeds/videos.xml?channel_id=CHANNEL_ID</code>) for bulk video collection with zero quota. Use the Data API only for enrichment — fetching stats (views, likes) on the top 20 videos you already found via RSS.
+  </div>
+</section>
+
+<!-- ════ ALL DATA SOURCES ════ -->
+<section id="sources">
+  <h2 class="st">All Data Sources — Complete Breakdown</h2>
+  <div class="rule"></div>
+  <p class="bd">Every source below is free to access in some form. Each has a different signal type — combining them is what makes the trend intelligence meaningful. A trend confirmed across Reddit, HackerNews, YouTube, and GitHub simultaneously is much stronger than a spike on one platform.</p>
+
+  <h3 class="ss">Phase 1 Sources (Week 1–8)</h3>
+  <div class="src-grid">
+    <div class="src-card">
+      <div class="ico">🤖</div>
+      <div class="sname">HackerNews</div>
+      <div class="sdesc">Firebase JSON API. No auth required. Fetch top stories, new stories, and Ask HN every 30 minutes. Best signal for tech, AI, and startup trends.</div>
+      <div class="smeta"><span>Free — no key</span><span>API: hacker-news.firebaseio.com/v0</span><span>30min interval</span></div>
+    </div>
+    <div class="src-card">
+      <div class="ico">📱</div>
+      <div class="sname">Reddit</div>
+      <div class="sdesc">PRAW OAuth. Free tier: 60 req/min. Scrape hot, rising, and new posts from 50+ subreddits. Best for community-driven cultural and tech trends.</div>
+      <div class="smeta"><span class="tag free">Free</span><span>PRAW OAuth</span><span>10min interval</span><span>60 req/min</span></div>
+    </div>
+    <div class="src-card">
+      <div class="ico">📰</div>
+      <div class="sname">News RSS</div>
+      <div class="sdesc">200+ RSS feeds: TechCrunch, Wired, The Verge, BBC Tech, Reuters, Bloomberg Tech, Ars Technica, VentureBeat. feedparser with no auth needed.</div>
+      <div class="smeta"><span class="tag free">Free</span><span>feedparser</span><span>30min interval</span><span>200+ feeds</span></div>
+    </div>
+    <div class="src-card">
+      <div class="ico">▶️</div>
+      <div class="sname">YouTube RSS</div>
+      <div class="sdesc">YouTube channel RSS feeds — free and unlimited. Collect from 300+ channels across tech, lifestyle, finance, and creator niches. No API quota consumed.</div>
+      <div class="smeta"><span class="tag free">Free — no key</span><span>feedparser</span><span>1hr interval</span><span>300+ channels</span></div>
+    </div>
+    <div class="src-card">
+      <div class="ico">📈</div>
+      <div class="sname">Google Trends</div>
+      <div class="sdesc">pytrends (unofficial). Trending searches per region: US, IN, GB, CA, AU. 2-second delay between regions to avoid 429. Runs every 2 hours.</div>
+      <div class="smeta"><span class="tag free">Free — unofficial</span><span>pytrends</span><span>2hr interval</span><span>5 regions</span></div>
+    </div>
+    <div class="src-card">
+      <div class="ico">💻</div>
+      <div class="sname">GitHub Trending</div>
+      <div class="sdesc">HTML scrape of github.com/trending. No API key needed. Repos by daily/weekly stars. Best for tech and developer trend detection.</div>
+      <div class="smeta"><span class="tag free">Free — HTML scrape</span><span>BeautifulSoup4</span><span>6hr interval</span></div>
+    </div>
+    <div class="src-card">
+      <div class="ico">🚀</div>
+      <div class="sname">Product Hunt</div>
+      <div class="sdesc">RSS feed at producthunt.com/feed. No auth required. Top product launches by category. Excellent signal for SaaS, AI tools, and productivity trends.</div>
+      <div class="smeta"><span class="tag free">Free RSS</span><span>feedparser</span><span>4hr interval</span></div>
+    </div>
+    <div class="src-card">
+      <div class="ico">📚</div>
+      <div class="sname">ArXiv</div>
+      <div class="sdesc">Official free API. Latest AI/ML research papers, CS papers. 150+ categories. Excellent early signal for academic → mainstream trends in AI.</div>
+      <div class="smeta"><span class="tag free">Free API</span><span>export.arxiv.org</span><span>6hr interval</span></div>
+    </div>
+    <div class="src-card">
+      <div class="ico">🌐</div>
+      <div class="sname">Wikipedia Pageviews</div>
+      <div class="sdesc">Official Wikimedia pageviews API. Most-viewed articles by day. Excellent for detecting cultural moments, news events, and mainstream interest surges.</div>
+      <div class="smeta"><span class="tag free">Free API</span><span>wikimedia.org</span><span>Daily</span></div>
+    </div>
+  </div>
+
+  <h3 class="ss b">Phase 2 Sources (Week 14–18)</h3>
+  <div class="src-grid">
+    <div class="src-card">
+      <div class="ico">📸</div>
+      <div class="sname">Instagram (Playwright)</div>
+      <div class="sdesc">Playwright headless browser. Scrape Explore page, hashtag pages, Reels trending audio. Extract trending hashtags, caption patterns, engagement rates. See dedicated Instagram section below.</div>
+      <div class="smeta"><span class="tag free">Free — scraping</span><span>Playwright</span><span>4hr interval</span><span>Stealth mode</span></div>
+    </div>
+    <div class="src-card">
+      <div class="ico">🎵</div>
+      <div class="sname">TikTok Discover</div>
+      <div class="sdesc">Playwright headless scrape of TikTok's Discover/Trending page. Extract trending hashtags, sounds, challenge topics. No API key needed.</div>
+      <div class="smeta"><span class="tag free">Free — scraping</span><span>Playwright</span><span>2hr interval</span></div>
+    </div>
+    <div class="src-card">
+      <div class="ico">💬</div>
+      <div class="sname">Stack Overflow</div>
+      <div class="sdesc">Stack Exchange API (free 10k req/day). Trending questions by tag. Excellent for developer tool and technology adoption signals.</div>
+      <div class="smeta"><span class="tag free">Free API</span><span>stackexchange.com</span><span>2hr interval</span></div>
+    </div>
+    <div class="src-card">
+      <div class="ico">🐦</div>
+      <div class="sname">Nitter RSS (Twitter)</div>
+      <div class="sdesc">Nitter is a Twitter front-end that exposes RSS feeds. Use public Nitter instances. Scrape trending topics and accounts in your niche. Rate: 1 req/3sec per instance.</div>
+      <div class="smeta"><span class="tag free">Free — Nitter</span><span>feedparser</span><span>30min</span><span>Rotate instances</span></div>
+    </div>
+    <div class="src-card">
+      <div class="ico">🎬</div>
+      <div class="sname">YouTube Shorts RSS</div>
+      <div class="sdesc">Separate RSS spider targeting Shorts-heavy channels. Shorts have different trend velocity (hours not days). Collect separately and tag content_type='short' to enable Shorts-specific scoring.</div>
+      <div class="smeta"><span class="tag free">Free RSS</span><span>feedparser</span><span>1hr interval</span><span>Shorts channels</span></div>
+    </div>
+    <div class="src-card">
+      <div class="ico">📌</div>
+      <div class="sname">Pinterest (P3)</div>
+      <div class="sdesc">Official Pinterest API v5 (free). Pinterest Trends data. Strong visual trend signal for lifestyle, fashion, food, home decor niches. Add in Phase 3.</div>
+      <div class="smeta"><span class="tag p3">Phase 3</span><span>Official API</span><span>Daily</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ════ INSTAGRAM DEEP DIVE ════ -->
+<section id="instagram">
+  <h2 class="st">Instagram Scraping — Complete Strategy</h2>
+  <div class="rule"></div>
+  <div class="callout accent">
+    <strong>Why Instagram Requires Special Handling</strong>
+    Instagram blocks all automated access aggressively. The official Graph API requires business account approval and only gives your own account data. Unofficial APIs (Apify Instagram, Instaloader's API mode) cost $50–200/month. The only viable free approach is Playwright with stealth plugins, rotating sessions, and respectful rate limits. This section covers exactly how to do it safely.
+  </div>
+
+  <h3 class="ss">What to Collect from Instagram</h3>
+  <div class="grid3">
+    <div class="card p1t">
+      <h5>📊 Trending Hashtags</h5>
+      <p>Hashtag explore pages show post counts and recent media. A hashtag growing from 500k to 2M posts in 48h = emerging trend. Collect top hashtags from Explore page and niche Reels tabs.</p>
+    </div>
+    <div class="card p2t">
+      <h5>🎵 Trending Audio / Sounds</h5>
+      <p>Instagram Reels "trending audio" section shows sounds used in 10k+ Reels. Track which sounds are gaining Reels weekly. Audio trends predict content formats 1–2 weeks before they peak.</p>
+    </div>
+    <div class="card p3t">
+      <h5>🔥 Explore Page Patterns</h5>
+      <p>Content appearing on Explore has algorithmically validated engagement. Track content types (talking heads, POV, transition Reels), caption patterns, and visual styles that dominate Explore.</p>
+    </div>
+    <div class="card">
+      <h5>📝 Caption + Hook Patterns</h5>
+      <p>Most viral Reels share caption structures. First line hooks, question formats, CTA patterns. Extract caption text from Explore posts and run KeyBERT to find trending language patterns.</p>
+    </div>
+    <div class="card">
+      <h5>🏷️ Hashtag Co-occurrence</h5>
+      <p>Posts use 3–5 hashtags together. "What hashtags appear together?" reveals niche communities and trend clusters before they reach mainstream awareness.</p>
+    </div>
+    <div class="card">
+      <h5>📈 Engagement Velocity</h5>
+      <p>A post getting 10k likes in 2 hours vs 10k likes in 24 hours is a fundamentally different signal. Track likes_per_hour at ingestion time as the primary Instagram engagement metric.</p>
+    </div>
+  </div>
+
+  <h3 class="ss">Instagram Spider Implementation (Playwright)</h3>
+  <div class="callout warn">
+    <strong>Before Running: Install Playwright Correctly</strong>
+    Run <code>pip install playwright playwright-stealth</code> then <code>playwright install chromium</code>. The stealth plugin is critical — without it Instagram detects automation within 3 requests and soft-bans the session. Use a headful browser in development to debug, headless in production.
+  </div>
+  <div class="codeblock">
+    <div class="cbhead"><span class="fname">services/collector/collector/spiders/instagram_spider.py</span><span class="lang">python</span></div>
+    <pre><span class="cm">"""
+Instagram Reels Trend Spider using Playwright.
+
+Strategy:
+  1. Load Instagram Explore → grab trending content types and hashtags
+  2. Load instagram.com/reels/audio/ pages → trending sounds
+  3. Load specific hashtag pages → post count, growth rate
+  4. Extract without logging into Instagram (public data only)
+
+Rate limiting:
+  - 2-second delay between page navigations
+  - Max 15 pages per spider run
+  - Run every 4 hours (too frequent = soft-ban)
+  - Rotate User-Agent strings from a pool
+
+Known limits:
+  - Instagram lazy-loads content — need scroll simulation
+  - JSON data is embedded in window.__additionalDataLoaded calls
+  - Some content requires login — skip these, use public endpoints only
+  - If 429 received: exponential backoff for 4 hours
+"""</span>
+<span class="ck2">import</span> asyncio, json, re, os, random
+<span class="ck2">from</span> datetime <span class="ck2">import</span> datetime
+<span class="ck2">from</span> playwright.async_api <span class="ck2">import</span> async_playwright
+<span class="ck2">from</span> shared.models.event <span class="ck2">import</span> RawEvent
+<span class="ck2">from</span> shared.logger <span class="ck2">import</span> get_logger
+
+log = get_logger(<span class="cs">"collector.instagram"</span>)
+
+<span class="cm"># Public hashtags to monitor — no login needed</span>
+HASHTAGS_TO_MONITOR = [
+    <span class="cs">"aitools"</span>, <span class="cs">"productivity"</span>, <span class="cs">"entrepreneurship"</span>,
+    <span class="cs">"startup"</span>, <span class="cs">"tech"</span>, <span class="cs">"marketing"</span>, <span class="cs">"contentcreator"</span>,
+    <span class="cs">"motivation"</span>, <span class="cs">"sidehustle"</span>, <span class="cs">"digitalmarketing"</span>,
+]
+
+USER_AGENTS = [
+    <span class="cs">"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"</span>,
+    <span class="cs">"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"</span>,
+    <span class="cs">"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/119.0.0.0 Safari/537.36"</span>,
+]
+
+<span class="ck2">async def</span> <span class="cf">scrape_hashtag</span>(page, hashtag: str) -&gt; dict:
+    <span class="cs">"""Scrape a public hashtag page. Returns tag metadata."""</span>
+    url = f<span class="cs">"https://www.instagram.com/explore/tags/{hashtag}/"</span>
+    <span class="ck2">try</span>:
+        <span class="cm"># Intercept JSON API response embedded in page</span>
+        api_data = {}
+        <span class="ck2">async def</span> <span class="cf">capture</span>(response):
+            <span class="ck2">if</span> <span class="cs">"graphql/query"</span> <span class="ck2">in</span> response.url <span class="ck2">and</span> response.status == <span class="cn">200</span>:
+                <span class="ck2">try</span>:
+                    data = <span class="ck2">await</span> response.json()
+                    api_data.update(data)
+                <span class="ck2">except</span>: <span class="ck2">pass</span>
+
+        page.on(<span class="cs">"response"</span>, capture)
+        <span class="ck2">await</span> page.goto(url, timeout=<span class="cn">30000</span>, wait_until=<span class="cs">"networkidle"</span>)
+        <span class="ck2">await</span> asyncio.sleep(<span class="cn">2</span>)
+
+        <span class="cm"># Also try to extract from window.__additionalDataLoaded</span>
+        script_data = <span class="ck2">await</span> page.evaluate(<span class="cs">"""
+            () => {
+                const scripts = document.querySelectorAll('script[type="application/json"]');
+                for (const s of scripts) {
+                    try { return JSON.parse(s.textContent); } catch {}
+                }
+                return null;
+            }
+        """</span>)
+
+        <span class="cm"># Extract post count from page title or meta</span>
+        title = <span class="ck2">await</span> page.title()
+        post_count_match = re.search(r<span class="cs">'([\d,\.]+[KMB]?)\s+Posts'</span>, title, re.I)
+        post_count_str = post_count_match.group(<span class="cn">1</span>) <span class="ck2">if</span> post_count_match <span class="ck2">else</span> <span class="cs">"0"</span>
+
+        <span class="ck2">return</span> {
+            <span class="cs">"hashtag"</span>: hashtag,
+            <span class="cs">"post_count_str"</span>: post_count_str,
+            <span class="cs">"url"</span>: url,
+            <span class="cs">"scraped_at"</span>: datetime.utcnow().isoformat(),
+            <span class="cs">"api_data"</span>: api_data,
+        }
+    <span class="ck2">except</span> Exception <span class="ck2">as</span> e:
+        log.error(f<span class="cs">"Instagram hashtag {hashtag} failed: {e}"</span>)
+        <span class="ck2">return</span> {}
+
+<span class="ck2">async def</span> <span class="cf">scrape_explore_audio</span>(page) -&gt; list:
+    <span class="cs">"""Scrape trending audio from Reels explore. Returns list of audio trends."""</span>
+    audio_trends = []
+    <span class="ck2">try</span>:
+        <span class="cm"># Instagram Reels trending audio URL</span>
+        <span class="ck2">await</span> page.goto(<span class="cs">"https://www.instagram.com/reels/"</span>, timeout=<span class="cn">30000</span>)
+        <span class="ck2">await</span> asyncio.sleep(<span class="cn">3</span>)
+        <span class="cm"># Scroll to trigger lazy loading</span>
+        <span class="ck2">await</span> page.evaluate(<span class="cs">"window.scrollBy(0, 800)"</span>)
+        <span class="ck2">await</span> asyncio.sleep(<span class="cn">2</span>)
+
+        <span class="cm"># Extract audio elements from Reels feed</span>
+        audio_elements = <span class="ck2">await</span> page.query_selector_all(<span class="cs">'[aria-label*="Audio"]'</span>)
+        <span class="ck2">for</span> el <span class="ck2">in</span> audio_elements[:<span class="cn">20</span>]:
+            <span class="ck2">try</span>:
+                text = <span class="ck2">await</span> el.inner_text()
+                <span class="ck2">if</span> text <span class="ck2">and</span> len(text) &gt; <span class="cn">2</span>:
+                    audio_trends.append({<span class="cs">"sound_name"</span>: text.strip(), <span class="cs">"source"</span>: <span class="cs">"instagram_reels"</span>})
+            <span class="ck2">except</span>: <span class="ck2">pass</span>
+    <span class="ck2">except</span> Exception <span class="ck2">as</span> e:
+        log.error(f<span class="cs">"Instagram audio scrape failed: {e}"</span>)
+    <span class="ck2">return</span> audio_trends
+
+<span class="ck2">async def</span> <span class="cf">run_instagram_spider</span>(redis_client, db_conn) -&gt; int:
+    <span class="cs">"""Main spider entrypoint. Returns number of events collected."""</span>
+    count = <span class="cn">0</span>
+    <span class="ck2">async with</span> async_playwright() <span class="ck2">as</span> pw:
+        browser = <span class="ck2">await</span> pw.chromium.launch(
+            headless=True,
+            args=[<span class="cs">"--no-sandbox"</span>, <span class="cs">"--disable-blink-features=AutomationControlled"</span>]
+        )
+        context = <span class="ck2">await</span> browser.new_context(
+            user_agent=random.choice(USER_AGENTS),
+            viewport={<span class="cs">"width"</span>: <span class="cn">1280</span>, <span class="cs">"height"</span>: <span class="cn">720</span>},
+            locale=<span class="cs">"en-US"</span>,
+        )
+        <span class="cm"># Apply stealth — prevents detection</span>
+        <span class="ck2">try</span>:
+            <span class="ck2">from</span> playwright_stealth <span class="ck2">import</span> stealth_async
+            page = <span class="ck2">await</span> context.new_page()
+            <span class="ck2">await</span> stealth_async(page)
+        <span class="ck2">except</span> ImportError:
+            page = <span class="ck2">await</span> context.new_page()
+            log.warning(<span class="cs">"playwright_stealth not installed — install with: pip install playwright-stealth"</span>)
+
+        <span class="cm"># Scrape hashtags</span>
+        <span class="ck2">for</span> tag <span class="ck2">in</span> HASHTAGS_TO_MONITOR[:<span class="cn">10</span>]:  <span class="cm"># max 10 per run</span>
+            data = <span class="ck2">await</span> scrape_hashtag(page, tag)
+            <span class="ck2">if</span> data:
+                event = RawEvent(
+                    source=<span class="cs">"instagram"</span>,
+                    source_id=f<span class="cs">"ig_tag_{tag}_{datetime.utcnow().strftime('%Y%m%d%H')}"</span>,
+                    title=f<span class="cs">"#{tag}"</span>,
+                    body=f<span class="cs">"Trending hashtag on Instagram: #{tag} with {data.get('post_count_str','?')} posts"</span>,
+                    url=f<span class="cs">"https://www.instagram.com/explore/tags/{tag}/"</span>,
+                    engagement={<span class="cs">"post_count_str"</span>: data.get(<span class="cs">"post_count_str"</span>, <span class="cs">"0"</span>)},
+                    raw_json=data,
+                    published_at=datetime.utcnow(),
+                )
+                <span class="cm"># Push to Redis Stream</span>
+                redis_client.xadd(<span class="cs">"raw_events"</span>, event.to_stream_dict())
+                count += <span class="cn">1</span>
+            <span class="ck2">await</span> asyncio.sleep(<span class="cn">2.5</span>)  <span class="cm"># polite delay between hashtag pages</span>
+
+        <span class="cm"># Scrape trending audio</span>
+        audio_list = <span class="ck2">await</span> scrape_explore_audio(page)
+        <span class="ck2">for</span> audio <span class="ck2">in</span> audio_list:
+            event = RawEvent(
+                source=<span class="cs">"instagram_audio"</span>,
+                source_id=f<span class="cs">"ig_audio_{audio['sound_name'][:40].replace(' ','_')}"</span>,
+                title=audio[<span class="cs">"sound_name"</span>],
+                body=f<span class="cs">"Trending audio on Instagram Reels: {audio['sound_name']}"</span>,
+                engagement={},
+                raw_json=audio,
+                published_at=datetime.utcnow(),
+            )
+            redis_client.xadd(<span class="cs">"raw_events"</span>, event.to_stream_dict())
+            count += <span class="cn">1</span>
+
+        <span class="ck2">await</span> browser.close()
+    log.info(f<span class="cs">"Instagram spider: {count} events collected"</span>, source=<span class="cs">"instagram"</span>)
+    <span class="ck2">return</span> count</pre>
+  </div>
+
+  <h3 class="ss">Instagram Trend Signals — What to Extract and Why</h3>
+  <table class="t">
+    <thead><tr><th>Signal</th><th>How to Get It</th><th>Why It Matters</th><th>Update Frequency</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Trending Hashtags</strong></td><td>Explore page scrape, hashtag page post counts</td><td>Leading indicator — hashtag growth precedes mainstream awareness by 1–2 weeks</td><td>Every 4 hours</td></tr>
+      <tr><td><strong>Trending Audio/Sounds</strong></td><td>Reels feed audio metadata, instagram.com/reels/audio/{id}/</td><td>Sound trends on Reels directly map to content format trends. Audio trending = content opportunity</td><td>Every 4 hours</td></tr>
+      <tr><td><strong>Explore Content Types</strong></td><td>Observe which content formats dominate Explore (text overlay, POV, unboxing, tutorials)</td><td>Format trends drive creator strategy — knowing what the algorithm favors = content edge</td><td>Daily</td></tr>
+      <tr><td><strong>Caption Patterns</strong></td><td>Extract caption text from high-engagement Explore posts (public profiles)</td><td>Hook language, question formats, CTA styles that drive saves/shares reveal engagement patterns</td><td>Every 4 hours</td></tr>
+      <tr><td><strong>Hashtag Co-occurrence</strong></td><td>Parse multiple hashtags from post captions</td><td>Which hashtags appear together = niche community mapping and trend cluster enrichment</td><td>Daily aggregate</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout tip">
+    <strong>Pro Tip: Use Instaloader for Public Profile Scraping</strong>
+    <code>instaloader</code> (pip install instaloader) can download recent posts from public Instagram profiles without a login. It respects rate limits and uses official endpoints. Use it to scrape posts from trending creator accounts to extract hashtags, captions, and engagement metrics. Set <code>max_connection_attempts=2</code> and add 5-second sleep between profiles.
+  </div>
+</section>
+
+<!-- ════ YOUTUBE SHORTS TRENDS ════ -->
+<section id="youtube-shorts">
+  <h2 class="st">YouTube Shorts — Trend Intelligence Strategy</h2>
+  <div class="rule b"></div>
+  <p class="bd">YouTube Shorts is one of the most powerful leading indicators for Instagram Reels and TikTok trends. The same content format almost always travels across platforms within 48–72 hours. A Shorts trend today = an Instagram Reels opportunity tomorrow. This is why Shorts deserves dedicated collection and analysis separate from regular YouTube videos.</p>
+
+  <div class="callout info">
+    <strong>Why YouTube Shorts = Instagram/TikTok Predictor</strong>
+    YouTube Shorts, Instagram Reels, and TikTok all share the same short-form content loop. Creators often cross-post from one to all three. By tracking which Shorts formats are gaining traction (topics, hooks, audio, duration patterns), you can predict what will trend on Instagram and TikTok 24–72 hours later with high accuracy.
+  </div>
+
+  <h3 class="ss b">What to Collect from YouTube Shorts</h3>
+  <div class="grid2">
+    <div class="card p2t">
+      <h5>🎬 Shorts RSS Collection</h5>
+      <p>Subscribe to RSS feeds of 500+ Shorts-heavy channels across niches (tech, lifestyle, finance, fitness, humor). A Shorts video published in the last 24 hours that gets 500k+ views is a trend signal. Collect title, description, view_count (via Data API enrichment for top videos).</p>
+    </div>
+    <div class="card p2t">
+      <h5>🔍 YouTube Search Trends</h5>
+      <p>YouTube Data API trending endpoint (<code>videos.list?chart=mostPopular&videoCategoryId=X</code>) shows top trending videos. Runs against your 10,000 daily quota — use 5 category requests = 500 units. Tag results as "trending" for stronger clustering weight.</p>
+    </div>
+    <div class="card">
+      <h5>📊 View Velocity</h5>
+      <p>Collect a video's view count at 2 hours and 24 hours post-publish. A video with 50k views at 2h → 500k at 24h has 10x velocity. This is a stronger signal than absolute view count. Store both timestamps in raw_engagement JSON.</p>
+    </div>
+    <div class="card">
+      <h5>🎵 Background Audio Detection</h5>
+      <p>YouTube Shorts description often mentions the audio track name. Extract audio mentions from descriptions. Cross-reference with Instagram trending audio collection — sound trending on both platforms = massive format opportunity.</p>
+    </div>
+  </div>
+
+  <h3 class="ss b">YouTube Shorts Spider — RSS Approach</h3>
+  <div class="codeblock">
+    <div class="cbhead"><span class="fname">services/collector/collector/spiders/youtube_shorts_spider.py</span><span class="lang">python</span></div>
+    <pre><span class="cm">"""YouTube Shorts Spider via RSS feeds.
+Zero API quota consumed. Collects from 500+ Shorts channels.
+Runs hourly. Tags content_type='short' for specialized scoring.
+Shorts have 60s videos — detect via duration or title pattern.
+"""</span>
+<span class="ck2">import</span> scrapy, feedparser, re
+<span class="ck2">from</span> datetime <span class="ck2">import</span> datetime
+<span class="ck2">from</span> shared.models.event <span class="ck2">import</span> RawEvent
+
+<span class="cm"># Sample channel IDs across niches — expand to 500+ in production</span>
+SHORTS_CHANNELS = {
+    <span class="cs">"tech"</span>: [
+        <span class="cs">"UCBcRF18a7Qf58cCRy5xuWwQ"</span>,  <span class="cm"># MrBeast Tech</span>
+        <span class="cs">"UC9-y-6csu5WGm29I7JiwpnA"</span>,  <span class="cm"># Computerphile</span>
+        <span class="cs">"UCXuqSBlHAE6Xw-yeJA0Tunw"</span>,  <span class="cm"># Linus Tech Tips</span>
+    ],
+    <span class="cs">"finance"</span>: [
+        <span class="cs">"UCBR8-60-B28hp2BmDPdntcQ"</span>,  <span class="cm"># YouTube trending</span>
+    ],
+    <span class="cs">"lifestyle"</span>: [],  <span class="cm"># Add channels per niche</span>
+    <span class="cs">"ai_tools"</span>: [],   <span class="cm"># AI tool demo channels</span>
+    <span class="cs">"business"</span>: [],
+}
+
+<span class="ck2">def</span> <span class="cf">is_short</span>(entry: dict) -&gt; bool:
+    <span class="cs">"""Detect if a video is a Short (max 60s, or #Shorts in title)."""</span>
+    title = entry.get(<span class="cs">"title"</span>, <span class="cs">""</span>).lower()
+    desc = entry.get(<span class="cs">"summary"</span>, <span class="cs">""</span>).lower()
+    <span class="ck2">return</span> <span class="cs">"#shorts"</span> <span class="ck2">in</span> title <span class="ck2">or</span> <span class="cs">"#shorts"</span> <span class="ck2">in</span> desc <span class="ck2">or</span> <span class="cs">"#short"</span> <span class="ck2">in</span> title
+
+<span class="ck2">def</span> <span class="cf">extract_mentioned_audio</span>(text: str) -&gt; str:
+    <span class="cs">"""Extract audio/sound name from description if mentioned."""</span>
+    patterns = [
+        r<span class="cs">r'sound[:\s]+([^\n#@]{3,50})'</span>,
+        r<span class="cs">r'audio[:\s]+([^\n#@]{3,50})'</span>,
+        r<span class="cs">r'music[:\s]+([^\n#@]{3,50})'</span>,
+        r<span class="cs">r'🎵\s*([^\n#@]{3,50})'</span>,
+    ]
+    <span class="ck2">for</span> p <span class="ck2">in</span> patterns:
+        m = re.search(p, text, re.I)
+        <span class="ck2">if</span> m: <span class="ck2">return</span> m.group(<span class="cn">1</span>).strip()[:80]
+    <span class="ck2">return</span> <span class="cs">""</span>
+
+<span class="ck2">class</span> <span class="cf">YouTubeShortsSpider</span>(scrapy.Spider):
+    name = <span class="cs">"youtube_shorts"</span>
+    custom_settings = {
+        <span class="cs">"DOWNLOAD_DELAY"</span>: <span class="cn">0.5</span>,
+        <span class="cs">"CONCURRENT_REQUESTS_PER_DOMAIN"</span>: <span class="cn">4</span>,
+    }
+
+    <span class="ck2">def</span> <span class="cf">start_requests</span>(self):
+        <span class="ck2">for</span> niche, channels <span class="ck2">in</span> SHORTS_CHANNELS.items():
+            <span class="ck2">for</span> ch_id <span class="ck2">in</span> channels:
+                url = f<span class="cs">"https://www.youtube.com/feeds/videos.xml?channel_id={ch_id}"</span>
+                <span class="ck2">yield</span> scrapy.Request(url, callback=self.parse,
+                    cb_kwargs={<span class="cs">"niche"</span>: niche, <span class="cs">"channel_id"</span>: ch_id})
+
+    <span class="ck2">def</span> <span class="cf">parse</span>(self, response, niche=<span class="cs">""</span>, channel_id=<span class="cs">""</span>):
+        <span class="ck2">try</span>:
+            feed = feedparser.parse(response.text)
+        <span class="ck2">except</span> Exception:
+            <span class="ck2">return</span>
+        channel_name = feed.feed.get(<span class="cs">"title"</span>, channel_id)
+        <span class="ck2">for</span> entry <span class="ck2">in</span> feed.entries[:<span class="cn">10</span>]:  <span class="cm"># last 10 videos</span>
+            title = (entry.get(<span class="cs">"title"</span>) <span class="ck2">or</span> <span class="cs">""</span>).strip()
+            video_id = entry.get(<span class="cs">"yt_videoid"</span>) <span class="ck2">or</span> <span class="cs">""</span>
+            desc = (entry.get(<span class="cs">"summary"</span>) <span class="ck2">or</span> <span class="cs">""</span>).strip()
+            short_flag = is_short(entry)
+            audio = extract_mentioned_audio(desc)
+
+            pub = <span class="cs">None</span>
+            <span class="ck2">if</span> entry.get(<span class="cs">"published_parsed"</span>):
+                <span class="ck2">try</span>: pub = datetime(*entry.published_parsed[:<span class="cn">6</span>])
+                <span class="ck2">except</span>: <span class="ck2">pass</span>
+
+            <span class="ck2">yield</span> {<span class="cs">"event"</span>: RawEvent(
+                source=<span class="cs">"youtube_shorts"</span> <span class="ck2">if</span> short_flag <span class="ck2">else</span> <span class="cs">"youtube"</span>,
+                source_id=f<span class="cs">"yt_{video_id}"</span>,
+                url=f<span class="cs">"https://www.youtube.com/watch?v={video_id}"</span>,
+                title=title,
+                body=desc[:<span class="cn">500</span>],
+                author=channel_name,
+                published_at=pub,
+                engagement={<span class="cs">"views"</span>: <span class="cn">0</span>},  <span class="cm"># enriched later via API</span>
+                raw_json={
+                    <span class="cs">"channel_id"</span>: channel_id,
+                    <span class="cs">"video_id"</span>: video_id,
+                    <span class="cs">"niche"</span>: niche,
+                    <span class="cs">"is_short"</span>: short_flag,
+                    <span class="cs">"trending_audio"</span>: audio,
+                },
+            )}</pre>
+  </div>
+
+  <h3 class="ss b">YouTube Shorts → Cross-Platform Trend Correlation</h3>
+  <p class="bd">Once you have both YouTube Shorts and Instagram audio data flowing, you can run a simple correlation query every 6 hours to find sounds trending on both platforms:</p>
+  <div class="codeblock">
+    <div class="cbhead"><span class="fname">services/trend_engine/cross_platform_audio.py</span><span class="lang">python</span></div>
+    <pre><span class="ck2">def</span> <span class="cf">find_cross_platform_audio_trends</span>(db_conn) -&gt; list:
+    <span class="cs">"""Find audio/sounds trending on BOTH YouTube Shorts and Instagram.
+    These are the highest-confidence content format opportunities."""</span>
+    cur = db_conn.cursor()
+    cur.execute(<span class="cs">"""
+        WITH yt_audio AS (
+            SELECT LOWER(raw_json-&gt;&gt;'trending_audio') as sound,
+                   COUNT(*) as yt_count
+            FROM content_items
+            WHERE source = 'youtube_shorts'
+              AND raw_json-&gt;&gt;'trending_audio' != ''
+              AND created_at &gt; NOW() - INTERVAL '48 hours'
+            GROUP BY 1 HAVING COUNT(*) &gt;= 2
+        ),
+        ig_audio AS (
+            SELECT LOWER(title) as sound, COUNT(*) as ig_count
+            FROM content_items
+            WHERE source = 'instagram_audio'
+              AND created_at &gt; NOW() - INTERVAL '48 hours'
+            GROUP BY 1
+        )
+        SELECT y.sound, y.yt_count, i.ig_count,
+               (y.yt_count * i.ig_count) as cross_platform_score
+        FROM yt_audio y
+        JOIN ig_audio i ON i.sound ILIKE '%' || y.sound || '%'
+                        OR y.sound ILIKE '%' || i.sound || '%'
+        ORDER BY cross_platform_score DESC
+        LIMIT 20
+    """</span>)
+    <span class="ck2">return</span> cur.fetchall()</pre>
+  </div>
+</section>
+
+<!-- ════ DATABASE SCHEMA ════ -->
+<section id="schema">
+  <h2 class="st">Complete Database Schema</h2>
+  <div class="rule"></div>
+  <p class="bd">Build the complete schema on day one. Empty tables for Phase 2–3 features cost nothing. Changing a TimescaleDB hypertable schema later requires dropping and recreating the table — painful with real data. The schema below is cumulative: run init.sql on first setup, then run migration files as you hit each phase.</p>
+  <div class="codeblock">
+    <div class="cbhead"><span class="fname">infra/db/init.sql</span><span class="lang">sql</span></div>
+    <pre><span class="cm">-- Content Trend Radar — Complete Schema
+-- Run once on DB initialization (auto-runs via docker-entrypoint-initdb.d)</span>
+
+CREATE EXTENSION IF NOT EXISTS timescaledb CASCADE;
+CREATE EXTENSION IF NOT EXISTS vector;        <span class="cm">-- pgvector for SBERT embeddings</span>
+CREATE EXTENSION IF NOT EXISTS <span class="cs">"uuid-ossp"</span>;
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+
+<span class="cm">-- ── raw_events: append-only archive. Never modified after insert. ──────────</span>
+CREATE TABLE IF NOT EXISTS <span class="cf">raw_events</span> (
+    id           UUID        DEFAULT uuid_generate_v4() PRIMARY KEY,
+    source       TEXT        NOT NULL,
+    source_id    TEXT,
+    url          TEXT,
+    raw_json     JSONB       NOT NULL,
+    fetched_at   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    r2_path      TEXT,
+    processed    BOOLEAN     DEFAULT FALSE,
+    UNIQUE(source, source_id)
+);
+CREATE INDEX IF NOT EXISTS idx_re_source     ON raw_events(source, fetched_at DESC);
+CREATE INDEX IF NOT EXISTS idx_re_processed  ON raw_events(processed, fetched_at DESC);
+
+<span class="cm">-- ── content_items: cleaned, normalized, embedded. TimescaleDB hypertable. ──</span>
+CREATE TABLE IF NOT EXISTS <span class="cf">content_items</span> (
+    id                   UUID        DEFAULT uuid_generate_v4() PRIMARY KEY,
+    raw_event_id         UUID        REFERENCES raw_events(id) ON DELETE SET NULL,
+    source               TEXT        NOT NULL,
+    content_type         TEXT        NOT NULL DEFAULT <span class="cs">'post'</span>,
+    <span class="cm">-- content_type values: 'post' | 'video' | 'short' | 'repo' | 'paper' | 'audio' | 'trend_keyword'</span>
+    title                TEXT,
+    body_text            TEXT,
+    url                  TEXT,
+    author               TEXT,
+    language             TEXT        DEFAULT <span class="cs">'en'</span>,
+    region               TEXT,
+    engagement           INTEGER     DEFAULT 0,
+    raw_engagement       JSONB,
+    keywords             TEXT[],
+    topics               TEXT[],
+    hashtags             TEXT[],
+    categories           TEXT[],
+    trending_audio       TEXT,        <span class="cm">-- for Instagram/TikTok/Shorts audio tracking</span>
+    embedding            vector(384),
+    embedding_model      TEXT,        <span class="cm">-- 'minilm-en' | 'minilm-multilingual'</span>
+    cluster_id           INTEGER,
+    content_hash         TEXT        UNIQUE NOT NULL,
+    published_at         TIMESTAMPTZ,
+    created_at           TIMESTAMPTZ DEFAULT NOW()
+);
+SELECT create_hypertable(<span class="cs">'content_items'</span>, <span class="cs">'created_at'</span>, if_not_exists =&gt; TRUE);
+CREATE INDEX IF NOT EXISTS idx_ci_source     ON content_items(source, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_ci_type       ON content_items(content_type, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_ci_cluster    ON content_items(cluster_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_ci_keywords   ON content_items USING GIN(keywords);
+CREATE INDEX IF NOT EXISTS idx_ci_hashtags   ON content_items USING GIN(hashtags);
+CREATE INDEX IF NOT EXISTS idx_ci_audio      ON content_items(trending_audio) WHERE trending_audio IS NOT NULL;
+
+<span class="cm">-- ── keyword_scores: Phase 1 keyword-level trend scores ─────────────────────</span>
+CREATE TABLE IF NOT EXISTS <span class="cf">keyword_scores</span> (
+    keyword       TEXT        NOT NULL,
+    scored_at     TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    count_1h      INTEGER     DEFAULT 0,
+    count_24h     INTEGER     DEFAULT 0,
+    engagement_1h BIGINT      DEFAULT 0,
+    velocity      FLOAT       DEFAULT 0,
+    diversity     FLOAT       DEFAULT 0,
+    trend_score   FLOAT       DEFAULT 0,
+    PRIMARY KEY (keyword, scored_at)
+);
+SELECT create_hypertable(<span class="cs">'keyword_scores'</span>, <span class="cs">'scored_at'</span>, if_not_exists =&gt; TRUE);
+
+<span class="cm">-- ── trend_clusters: Phase 2+ semantic clusters ─────────────────────────────</span>
+CREATE TABLE IF NOT EXISTS <span class="cf">trend_clusters</span> (
+    id            SERIAL      PRIMARY KEY,
+    label         TEXT        NOT NULL,
+    category      TEXT        DEFAULT <span class="cs">'General'</span>,
+    item_count    INTEGER     DEFAULT 0,
+    source_count  INTEGER     DEFAULT 0,
+    top_keywords  TEXT[]      DEFAULT <span class="cs">'{}'</span>::TEXT[],
+    top_hashtags  TEXT[]      DEFAULT <span class="cs">'{}'</span>::TEXT[],
+    trending_audio TEXT,
+    first_seen_at TIMESTAMPTZ DEFAULT NOW(),
+    last_seen_at  TIMESTAMPTZ DEFAULT NOW(),
+    is_active     BOOLEAN     DEFAULT TRUE
+);
+CREATE INDEX IF NOT EXISTS idx_tc_active ON trend_clusters(is_active, last_seen_at DESC);
+
+<span class="cm">-- ── trend_scores: TimescaleDB hypertable, 15-min frequency ─────────────────</span>
+CREATE TABLE IF NOT EXISTS <span class="cf">trend_scores</span> (
+    cluster_id       INTEGER     REFERENCES trend_clusters(id) ON DELETE CASCADE,
+    scored_at        TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    item_count       INTEGER     DEFAULT 0,
+    engagement       BIGINT      DEFAULT 0,
+    velocity         FLOAT       DEFAULT 0,
+    momentum         FLOAT       DEFAULT 0,
+    source_diversity FLOAT       DEFAULT 0,
+    trend_score      FLOAT       DEFAULT 0,
+    status           TEXT        DEFAULT <span class="cs">'emerging'</span>,
+    PRIMARY KEY (cluster_id, scored_at)
+);
+SELECT create_hypertable(<span class="cs">'trend_scores'</span>, <span class="cs">'scored_at'</span>, if_not_exists =&gt; TRUE);
+CREATE INDEX IF NOT EXISTS idx_ts_score ON trend_scores(trend_score DESC, scored_at DESC);
+
+<span class="cm">-- ── audio_trends: dedicated table for cross-platform audio tracking ─────────</span>
+CREATE TABLE IF NOT EXISTS <span class="cf">audio_trends</span> (
+    id            UUID        DEFAULT uuid_generate_v4() PRIMARY KEY,
+    sound_name    TEXT        NOT NULL,
+    platform      TEXT        NOT NULL,   <span class="cm">-- 'instagram' | 'tiktok' | 'youtube_shorts'</span>
+    use_count     INTEGER     DEFAULT 0,
+    reels_count   INTEGER     DEFAULT 0,
+    first_seen_at TIMESTAMPTZ DEFAULT NOW(),
+    last_seen_at  TIMESTAMPTZ DEFAULT NOW(),
+    cross_platform_score FLOAT DEFAULT 0,
+    UNIQUE(sound_name, platform)
+);
+CREATE INDEX IF NOT EXISTS idx_at_score ON audio_trends(cross_platform_score DESC);
+
+<span class="cm">-- ── opportunities: Phase 2+ actionable content gaps ────────────────────────</span>
+CREATE TABLE IF NOT EXISTS <span class="cf">opportunities</span> (
+    id                UUID        DEFAULT uuid_generate_v4() PRIMARY KEY,
+    cluster_id        INTEGER     REFERENCES trend_clusters(id) ON DELETE CASCADE,
+    opportunity_type  TEXT        NOT NULL,   <span class="cm">-- 'early_mover' | 'platform_gap' | 'regional_gap' | 'audio_format'</span>
+    title             TEXT,
+    description       TEXT,
+    competition_level TEXT        DEFAULT <span class="cs">'medium'</span>,
+    urgency_hours     INTEGER     DEFAULT 48,
+    target_region     TEXT,
+    target_platform   TEXT,
+    score             FLOAT       DEFAULT 0,
+    created_at        TIMESTAMPTZ DEFAULT NOW()
+);
+
+<span class="cm">-- ── trend_forecasts: Phase 3+ Prophet predictions ──────────────────────────</span>
+CREATE TABLE IF NOT EXISTS <span class="cf">trend_forecasts</span> (
+    cluster_id      INTEGER     REFERENCES trend_clusters(id),
+    forecast_date   DATE        NOT NULL,
+    predicted_score FLOAT,
+    lower_bound     FLOAT,
+    upper_bound     FLOAT,
+    confidence      FLOAT,
+    created_at      TIMESTAMPTZ DEFAULT NOW(),
+    PRIMARY KEY (cluster_id, forecast_date)
+);
+
+<span class="cm">-- ── users ───────────────────────────────────────────────────────────────────</span>
+CREATE TABLE IF NOT EXISTS <span class="cf">users</span> (
+    id                  UUID        DEFAULT uuid_generate_v4() PRIMARY KEY,
+    email               TEXT        UNIQUE NOT NULL,
+    password_hash       TEXT,
+    name                TEXT,
+    api_key             TEXT        UNIQUE DEFAULT encode(gen_random_bytes(24), <span class="cs">'hex'</span>),
+    tier                TEXT        DEFAULT <span class="cs">'free'</span>,   <span class="cm">-- 'free' | 'creator' | 'pro' | 'agency'</span>
+    stripe_customer_id  TEXT,
+    email_verified      BOOLEAN     DEFAULT FALSE,
+    created_at          TIMESTAMPTZ DEFAULT NOW(),
+    last_active         TIMESTAMPTZ
+);
+INSERT INTO users (email, name) VALUES (<span class="cs">'admin@localhost'</span>, <span class="cs">'Admin'</span>) ON CONFLICT DO NOTHING;
+
+<span class="cm">-- ── watchlists: user trend monitors (Phase 2+) ──────────────────────────────</span>
+CREATE TABLE IF NOT EXISTS <span class="cf">watchlists</span> (
+    id            UUID        DEFAULT uuid_generate_v4() PRIMARY KEY,
+    user_id       UUID        REFERENCES users(id) ON DELETE CASCADE,
+    name          TEXT        NOT NULL,
+    keywords      TEXT[]      DEFAULT <span class="cs">'{}'</span>::TEXT[],
+    categories    TEXT[]      DEFAULT <span class="cs">'{}'</span>::TEXT[],
+    min_score     FLOAT       DEFAULT 50.0,
+    notify_email  BOOLEAN     DEFAULT TRUE,
+    created_at    TIMESTAMPTZ DEFAULT NOW()
+);
+
+<span class="cm">-- ── alert_log: prevents duplicate alerts ────────────────────────────────────</span>
+CREATE TABLE IF NOT EXISTS <span class="cf">alert_log</span> (
+    id            UUID        DEFAULT uuid_generate_v4() PRIMARY KEY,
+    user_id       UUID        REFERENCES users(id) ON DELETE CASCADE,
+    cluster_id    INTEGER     REFERENCES trend_clusters(id),
+    sent_at       TIMESTAMPTZ DEFAULT NOW(),
+    channel       TEXT        DEFAULT <span class="cs">'email'</span>
+);
+
+<span class="cm">-- ── pipeline_health: monitoring from day one ────────────────────────────────</span>
+CREATE TABLE IF NOT EXISTS <span class="cf">pipeline_health</span> (
+    id              SERIAL      PRIMARY KEY,
+    source          TEXT        NOT NULL,
+    run_at          TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    items_collected INTEGER     DEFAULT 0,
+    items_failed    INTEGER     DEFAULT 0,
+    duration_ms     INTEGER,
+    error_msg       TEXT,
+    status          TEXT        DEFAULT <span class="cs">'ok'</span>
+);
+CREATE INDEX IF NOT EXISTS idx_ph_source ON pipeline_health(source, run_at DESC);
+
+<span class="cm">-- CRITICAL: pgvector HNSW index for fast embedding similarity search</span>
+<span class="cm">-- Without this, clustering does a full table scan on every HDBSCAN run</span>
+CREATE INDEX IF NOT EXISTS idx_ci_embedding
+    ON content_items USING hnsw (embedding vector_cosine_ops)
+    WITH (m = 16, ef_construction = 64);</pre>
+  </div>
+</section>
+
+<!-- ════ REPO STRUCTURE ════ -->
+<section id="repo">
+  <h2 class="st">Repository Structure</h2>
+  <div class="rule"></div>
+  <div class="codeblock">
+    <div class="cbhead"><span class="fname">Project directory layout</span><span class="lang">tree</span></div>
+    <pre><span class="ck">content-trend-radar/</span>             <span class="cm">← monorepo root</span>
+<span class="ck">├── services/</span>
+<span class="ck">│   ├── collector/</span>               <span class="cm">← APScheduler + all spiders</span>
+<span class="ck">│   │   ├── collector/</span>
+<span class="ck">│   │   │   ├── spiders/</span>
+<span class="co">│   │   │   │   ├── hackernews_spider.py</span>    <span class="cm">← P1, Firebase API</span>
+<span class="co">│   │   │   │   ├── reddit_spider.py</span>        <span class="cm">← P1, PRAW OAuth</span>
+<span class="co">│   │   │   │   ├── rss_spider.py</span>           <span class="cm">← P1, 200+ news feeds</span>
+<span class="co">│   │   │   │   ├── youtube_rss_spider.py</span>   <span class="cm">← P1, channel RSS</span>
+<span class="co">│   │   │   │   ├── youtube_shorts_spider.py</span> <span class="cm">← P1, Shorts RSS + tag</span>
+<span class="co">│   │   │   │   ├── google_trends_spider.py</span> <span class="cm">← P1, pytrends</span>
+<span class="co">│   │   │   │   ├── github_spider.py</span>        <span class="cm">← P1, HTML scrape</span>
+<span class="co">│   │   │   │   ├── product_hunt_spider.py</span>  <span class="cm">← P1, RSS feed</span>
+<span class="co">│   │   │   │   ├── arxiv_spider.py</span>         <span class="cm">← P1, free API</span>
+<span class="co">│   │   │   │   ├── wikipedia_spider.py</span>     <span class="cm">← P1, pageviews API</span>
+<span class="co">│   │   │   │   ├── instagram_spider.py</span>     <span class="cm">← P2, Playwright stealth</span>
+<span class="co">│   │   │   │   ├── tiktok_spider.py</span>        <span class="cm">← P2, Playwright discover</span>
+<span class="co">│   │   │   │   ├── nitter_spider.py</span>        <span class="cm">← P2, Nitter RSS (Twitter)</span>
+<span class="co">│   │   │   │   ├── stackoverflow_spider.py</span> <span class="cm">← P2, Stack Exchange API</span>
+<span class="co">│   │   │   │   └── pinterest_spider.py</span>     <span class="cm">← P3, official API</span>
+<span class="co">│   │   │   ├── items.py</span>
+<span class="co">│   │   │   ├── pipelines.py</span>               <span class="cm">← ArchivePipeline + RedisStreamPipeline + HealthPipeline</span>
+<span class="co">│   │   │   ├── middlewares.py</span>
+<span class="co">│   │   │   └── settings.py</span>
+<span class="co">│   │   ├── scheduler.py</span>                   <span class="cm">← APScheduler entrypoint, all intervals</span>
+<span class="co">│   │   ├── requirements.txt</span>
+<span class="co">│   │   └── Dockerfile</span>
+<span class="ck">│   ├── processor/</span>               <span class="cm">← 2 Redis stream consumer workers</span>
+<span class="co">│   │   ├── consumer.py</span>                    <span class="cm">← main loop, XREADGROUP + XACK</span>
+<span class="co">│   │   ├── cleaner.py</span>                     <span class="cm">← HTML strip, bot filter, length check</span>
+<span class="co">│   │   ├── normalizer.py</span>                  <span class="cm">← percentile engagement per source</span>
+<span class="co">│   │   ├── lang_detector.py</span>               <span class="cm">← langdetect + SBERT model routing</span>
+<span class="co">│   │   ├── extractor.py</span>                   <span class="cm">← spaCy NER + KeyBERT</span>
+<span class="co">│   │   ├── embedder.py</span>                    <span class="cm">← SBERT dual model (en + multilingual)</span>
+<span class="co">│   │   ├── db.py</span>                          <span class="cm">← save_content_item with ON CONFLICT DO NOTHING</span>
+<span class="co">│   │   ├── requirements.txt</span>
+<span class="co">│   │   └── Dockerfile</span>
+<span class="ck">│   ├── clusterer/</span>               <span class="cm">← runs hourly</span>
+<span class="co">│   │   ├── cluster.py</span>                     <span class="cm">← UMAP + HDBSCAN + label + save</span>
+<span class="co">│   │   ├── labeler.py</span>                     <span class="cm">← keyword label (P1), GPT label (P2)</span>
+<span class="co">│   │   ├── scheduler.py</span>                   <span class="cm">← APScheduler hourly trigger</span>
+<span class="co">│   │   ├── requirements.txt</span>
+<span class="co">│   │   └── Dockerfile</span>
+<span class="ck">│   ├── trend_engine/</span>            <span class="cm">← every 15 minutes</span>
+<span class="co">│   │   ├── scorer.py</span>                      <span class="cm">← velocity/momentum/diversity formula</span>
+<span class="co">│   │   ├── audio_tracker.py</span>               <span class="cm">← cross-platform audio trend scorer</span>
+<span class="co">│   │   ├── scheduler.py</span>
+<span class="co">│   │   └── Dockerfile</span>
+<span class="ck">│   ├── opportunity_engine/</span>      <span class="cm">← Phase 2+, runs hourly</span>
+<span class="co">│   │   ├── engine.py</span>
+<span class="co">│   │   └── Dockerfile</span>
+<span class="ck">│   ├── alert_service/</span>           <span class="cm">← Phase 2+, runs every 5 min</span>
+<span class="co">│   │   ├── watcher.py</span>
+<span class="co">│   │   ├── emailer.py</span>                     <span class="cm">← Resend API (free 3k/mo)</span>
+<span class="co">│   │   └── Dockerfile</span>
+<span class="ck">│   ├── api/</span>                     <span class="cm">← FastAPI REST</span>
+<span class="co">│   │   ├── main.py</span>
+<span class="co">│   │   ├── routers/</span>
+<span class="co">│   │   │   ├── trends.py</span>                  <span class="cm">← P1 endpoints</span>
+<span class="co">│   │   │   ├── clusters.py</span>                <span class="cm">← P2 endpoints</span>
+<span class="co">│   │   │   ├── opportunities.py</span>           <span class="cm">← P2 endpoints</span>
+<span class="co">│   │   │   └── auth.py</span>                    <span class="cm">← P2 JWT auth</span>
+<span class="co">│   │   ├── cache.py</span>
+<span class="co">│   │   ├── db.py</span>
+<span class="co">│   │   └── Dockerfile</span>
+<span class="ck">│   └── dashboard/</span>               <span class="cm">← Next.js 14 App Router</span>
+<span class="co">│       ├── app/</span>
+<span class="co">│       ├── components/</span>
+<span class="co">│       └── lib/</span>
+<span class="ck">├── shared/</span>
+<span class="co">│   ├── models/event.py</span>                    <span class="cm">← RawEvent Pydantic model</span>
+<span class="co">│   └── logger.py</span>                          <span class="cm">← JSON structured logging</span>
+<span class="ck">├── infra/</span>
+<span class="co">│   ├── docker-compose.yml</span>                 <span class="cm">← local: postgres + redis only</span>
+<span class="co">│   ├── docker-compose.full.yml</span>            <span class="cm">← local: all 9 services</span>
+<span class="co">│   └── db/</span>
+<span class="co">│       ├── init.sql</span>
+<span class="co">│       └── migrations/</span>
+<span class="co">├── scripts/</span>
+<span class="co">│   ├── check_pipeline.py</span>                  <span class="cm">← health check script</span>
+<span class="co">│   └── backfill_embeddings.py</span>             <span class="cm">← Phase 2 backfill</span>
+<span class="co">├── tests/</span>
+<span class="co">├── .env</span>                                   <span class="cm">← gitignored</span>
+<span class="co">├── .gitignore</span>
+<span class="co">└── README.md</span></pre>
+  </div>
+</section>
+
+<!-- ════ PHASE 1 ════ -->
+<section id="p1">
+  <h2 class="st">Phase 1 — Foundation MVP (Weeks 1–8)</h2>
+  <div class="rule"></div>
+  <div class="phase-card p1">
+    <div class="ph-head p1h">
+      <div>
+        <h3>Phase 1: Foundation</h3>
+        <p>Build the production data pipeline end-to-end. 10 free sources, keyword trend scoring, FastAPI backend, Next.js dashboard. No clustering yet — that's Phase 2. Goal: 48 consecutive hours without a crash or data gap.</p>
+      </div>
+      <div class="ph-badge">Weeks 1–8 · MVP</div>
+    </div>
+    <div class="ph-body">
+      <div class="ph-col">
+        <h5>Delivers</h5>
+        <ul>
+          <li>10+ source collectors running 24/7</li>
+          <li>YouTube Shorts collection + tagging</li>
+          <li>Keyword velocity trend scoring</li>
+          <li>FastAPI with 5 endpoints + Redis cache</li>
+          <li>Next.js trend leaderboard dashboard</li>
+          <li>Raw data archive to Cloudflare R2</li>
+          <li>Railway + Vercel production deploy</li>
+          <li>GitHub Actions CI/CD pipeline</li>
+        </ul>
+      </div>
+      <div class="ph-col">
+        <h5>Does NOT Include</h5>
+        <ul>
+          <li>HDBSCAN clustering (Phase 2)</li>
+          <li>Instagram scraping (Phase 2)</li>
+          <li>TikTok scraping (Phase 2)</li>
+          <li>JWT auth / user accounts (Phase 2)</li>
+          <li>Stripe billing (Phase 3)</li>
+          <li>Prophet forecasting (Phase 3)</li>
+          <li>Opportunity engine (Phase 2)</li>
+        </ul>
+      </div>
+      <div class="ph-col">
+        <h5>Cost (Monthly)</h5>
+        <ul>
+          <li>Neon Postgres: $0 (free 0.5GB)</li>
+          <li>Redis: $0 (self-hosted in Railway)</li>
+          <li>Cloudflare R2: $0 (free 10GB)</li>
+          <li>Vercel (frontend): $0</li>
+          <li>Railway (workers): ~$5–10</li>
+          <li>Sentry (errors): $0 (free tier)</li>
+          <li><strong>Total: ~$5–10/mo</strong></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- P1 PREREQS -->
+<section id="p1-prereqs">
+  <h2 class="st">Phase 1 — Accounts &amp; Credentials</h2>
+  <div class="rule"></div>
+  <div class="callout warn"><strong>Do This First</strong>Complete all account setups before writing a single line of code. Blocked credentials = blocked development. Takes 60–90 minutes total.</div>
+  <table class="t">
+    <thead><tr><th>Service</th><th>How to Get</th><th>Cost</th><th>What You Get</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Reddit API</strong></td><td>reddit.com → Preferences → Apps → "create another app" → type: script → name: TrendRadar → redirect: http://localhost. Copy client_id (under app name) and client_secret.</td><td><span class="tag free">Free</span></td><td>REDDIT_CLIENT_ID, REDDIT_CLIENT_SECRET. 60 req/min.</td></tr>
+      <tr><td><strong>HackerNews API</strong></td><td>No signup. Use hacker-news.firebaseio.com/v0 directly.</td><td><span class="tag free">Free — no key</span></td><td>Unlimited access to top/new/ask stories.</td></tr>
+      <tr><td><strong>YouTube Data API v3</strong></td><td>console.cloud.google.com → New Project → Library → "YouTube Data API v3" → Enable → Credentials → Create API Key.</td><td><span class="tag free">Free 10k units/day</span></td><td>YOUTUBE_API_KEY. Use ONLY for stats enrichment on top 20 videos. Do NOT use for search/collection — use RSS feeds instead.</td></tr>
+      <tr><td><strong>Cloudflare R2</strong></td><td>dash.cloudflare.com → R2 → Create bucket "trend-radar-raw" → R2 API Tokens → Create Token (Edit perms). Copy Account ID, Access Key, Secret.</td><td><span class="tag free">Free 10GB</span></td><td>R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET_NAME.</td></tr>
+      <tr><td><strong>Neon.tech (Postgres)</strong></td><td>neon.tech → Sign up → New Project "trendradar" → copy DATABASE_URL.</td><td><span class="tag free">Free 0.5GB</span></td><td>DATABASE_URL (postgres://user:pass@ep-xxx.neon.tech/neondb?sslmode=require)</td></tr>
+      <tr><td><strong>Railway.app</strong></td><td>railway.app → Sign up with GitHub. No further setup until Week 8 deploy.</td><td><span class="tag paid">~$5/service/mo</span></td><td>Docker deployments with auto-deploy on git push.</td></tr>
+      <tr><td><strong>Vercel</strong></td><td>vercel.com → Sign up with GitHub. No further setup until Week 7.</td><td><span class="tag free">Free tier</span></td><td>Next.js hosting, zero-config.</td></tr>
+      <tr><td><strong>Sentry</strong></td><td>sentry.io → Sign up → New Project → Python → copy DSN.</td><td><span class="tag free">Free 5k errors/mo</span></td><td>SENTRY_DSN for error tracking.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- P1 INFRA -->
+<section id="p1-infra">
+  <h2 class="st">Phase 1 — Week 1: Docker + Database</h2>
+  <div class="rule"></div>
+  <p class="bd">Week 1 goal: <code>docker compose up -d</code> starts Postgres + Redis. Schema auto-runs. You can insert and query records. No application code yet — just infrastructure.</p>
+  <div class="codeblock">
+    <div class="cbhead"><span class="fname">infra/docker-compose.yml (local development only)</span><span class="lang">yaml</span></div>
+    <pre><span class="ck">version:</span> <span class="cs">"3.9"</span>
+<span class="ck">services:</span>
+  <span class="ck">postgres:</span>
+    <span class="ck">image:</span> <span class="cs">timescale/timescaledb:latest-pg15</span>
+    <span class="ck">container_name:</span> trendradar_pg
+    <span class="ck">restart:</span> unless-stopped
+    <span class="ck">environment:</span>
+      POSTGRES_USER: trendradar
+      POSTGRES_PASSWORD: secret
+      POSTGRES_DB: trendradar
+    <span class="ck">ports:</span> [<span class="cs">"5432:5432"</span>]
+    <span class="ck">volumes:</span>
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+    <span class="ck">healthcheck:</span>
+      <span class="ck">test:</span> [<span class="cs">"CMD-SHELL"</span>, <span class="cs">"pg_isready -U trendradar"</span>]
+      <span class="ck">interval:</span> 5s
+      <span class="ck">retries:</span> 10
+
+  <span class="ck">redis:</span>
+    <span class="ck">image:</span> <span class="cs">redis:7-alpine</span>
+    <span class="ck">container_name:</span> trendradar_redis
+    <span class="ck">restart:</span> unless-stopped
+    <span class="ck">command:</span> <span class="cs">redis-server --maxmemory 256mb --maxmemory-policy allkeys-lru --save ""</span>
+    <span class="ck">ports:</span> [<span class="cs">"6379:6379"</span>]
+
+<span class="ck">volumes:</span>
+  pgdata:</pre>
+  </div>
+  <div class="term">
+    <span class="p">$ </span><span class="c">cd infra && docker compose up -d</span>
+    <span class="k">[+] Running 2/2  ✔ trendradar_pg  ✔ trendradar_redis</span>
+
+    <span class="p">$ </span><span class="c">docker exec -it trendradar_pg psql -U trendradar -c "\dt"</span>
+    <span class="k"> audio_trends | content_items | keyword_scores | opportunities</span>
+    <span class="k"> pipeline_health | raw_events | trend_clusters | trend_forecasts</span>
+    <span class="k"> trend_scores | users | watchlists | alert_log</span>
+
+    <span class="p">$ </span><span class="c">docker exec trendradar_redis redis-cli ping</span>
+    <span class="k">PONG</span>
+  </div>
+  <div class="callout ok"><strong>Week 1 Done ✓</strong> Postgres + Redis start. All tables exist with correct schema. TimescaleDB hypertables registered for content_items, keyword_scores, trend_scores. pgvector HNSW index created.</div>
+</section>
+
+<!-- P1 COLLECTOR -->
+<section id="p1-collector">
+  <h2 class="st">Phase 1 — Weeks 2–4: Collector Service</h2>
+  <div class="rule"></div>
+  <p class="bd">The collector service is a single long-running Python process. APScheduler triggers each spider on its own interval. Each spider creates a RawEvent Pydantic model and passes it through three Scrapy pipelines: ArchivePipeline (Cloudflare R2), RedisStreamPipeline, and HealthPipeline.</p>
+
+  <h3 class="ss">Collector Requirements</h3>
+  <div class="codeblock">
+    <div class="cbhead"><span class="fname">services/collector/requirements.txt</span><span class="lang">text</span></div>
+    <pre>scrapy==2.11.2
+apscheduler==3.10.4
+redis==5.0.6
+praw==7.7.1
+feedparser==6.0.11
+httpx[http2]==0.27.0
+pydantic==2.7.4
+boto3==1.34.131          # Cloudflare R2 (S3-compatible)
+psycopg2-binary==2.9.9
+python-dotenv==1.0.1
+sentry-sdk==2.7.1
+pytrends==4.9.2
+beautifulsoup4==4.12.3
+lxml==5.2.2
+playwright==1.44.0
+playwright-stealth==1.0.6
+instaloader==4.12        # Instagram public profile scraping</pre>
+  </div>
+
+  <h3 class="ss">Scrapy Pipelines (Core)</h3>
+  <div class="codeblock">
+    <div class="cbhead"><span class="fname">services/collector/collector/pipelines.py</span><span class="lang">python</span></div>
+    <pre><span class="ck2">import</span> json, os, boto3, redis
+<span class="ck2">from</span> datetime <span class="ck2">import</span> datetime
+<span class="ck2">from</span> shared.logger <span class="ck2">import</span> get_logger
+log = get_logger(<span class="cs">"collector.pipelines"</span>)
+
+<span class="ck2">class</span> <span class="cf">ArchivePipeline</span>:
+    <span class="cs">"""Archive every raw item to Cloudflare R2 before any processing."""</span>
+    <span class="ck2">def</span> <span class="cf">open_spider</span>(self, spider):
+        self.s3 = boto3.client(<span class="cs">"s3"</span>,
+            endpoint_url=os.environ.get(<span class="cs">"R2_ENDPOINT_URL"</span>),
+            aws_access_key_id=os.environ.get(<span class="cs">"R2_ACCESS_KEY_ID"</span>),
+            aws_secret_access_key=os.environ.get(<span class="cs">"R2_SECRET_ACCESS_KEY"</span>),
+        )
+        self.bucket = os.environ.get(<span class="cs">"R2_BUCKET_NAME"</span>, <span class="cs">"trend-radar-raw"</span>)
+
+    <span class="ck2">def</span> <span class="cf">process_item</span>(self, item, spider):
+        event = item.get(<span class="cs">"event"</span>)
+        <span class="ck2">if not</span> event: <span class="ck2">return</span> item
+        ts = datetime.utcnow().strftime(<span class="cs">"%Y/%m/%d/%H"</span>)
+        key = f<span class="cs">"{event.source}/{ts}/{event.source_id or event.content_hash()}.json"</span>
+        <span class="ck2">try</span>:
+            self.s3.put_object(Bucket=self.bucket, Key=key,
+                Body=json.dumps(event.raw_json), ContentType=<span class="cs">"application/json"</span>)
+            item[<span class="cs">"event"</span>].raw_json[<span class="cs">"_r2_path"</span>] = key
+        <span class="ck2">except</span> Exception <span class="ck2">as</span> e:
+            log.warning(f<span class="cs">"R2 archive failed: {e}"</span>)  <span class="cm"># non-fatal</span>
+        <span class="ck2">return</span> item
+
+<span class="ck2">class</span> <span class="cf">RedisStreamPipeline</span>:
+    <span class="cs">"""Push every event to Redis Stream for the processor to consume."""</span>
+    <span class="ck2">def</span> <span class="cf">open_spider</span>(self, spider):
+        self.r = redis.from_url(os.environ[<span class="cs">"REDIS_URL"</span>])
+
+    <span class="ck2">def</span> <span class="cf">process_item</span>(self, item, spider):
+        event = item.get(<span class="cs">"event"</span>)
+        <span class="ck2">if not</span> event: <span class="ck2">return</span> item
+        <span class="ck2">try</span>:
+            self.r.xadd(<span class="cs">"raw_events"</span>, event.to_stream_dict(), maxlen=<span class="cn">50000</span>)
+        <span class="ck2">except</span> Exception <span class="ck2">as</span> e:
+            log.error(f<span class="cs">"Redis push failed: {e}"</span>, source=event.source)
+        <span class="ck2">return</span> item
+
+<span class="ck2">class</span> <span class="cf">HealthPipeline</span>:
+    <span class="cs">"""Track spider run stats for pipeline health dashboard."""</span>
+    <span class="ck2">def</span> <span class="cf">open_spider</span>(self, spider):
+        self.counts = {}
+
+    <span class="ck2">def</span> <span class="cf">process_item</span>(self, item, spider):
+        src = item.get(<span class="cs">"event"</span>, <span class="cs">None</span>) <span class="ck2">and</span> item[<span class="cs">"event"</span>].source <span class="ck2">or</span> <span class="cs">"unknown"</span>
+        self.counts[src] = self.counts.get(src, <span class="cn">0</span>) + <span class="cn">1</span>
+        <span class="ck2">return</span> item
+
+    <span class="ck2">def</span> <span class="cf">close_spider</span>(self, spider):
+        <span class="ck2">import</span> psycopg2
+        <span class="ck2">try</span>:
+            conn = psycopg2.connect(os.environ[<span class="cs">"DATABASE_URL_SYNC"</span>])
+            cur = conn.cursor()
+            <span class="ck2">for</span> src, count <span class="ck2">in</span> self.counts.items():
+                cur.execute(<span class="cs">"""
+                    INSERT INTO pipeline_health (source, items_collected, status)
+                    VALUES (%s, %s, 'ok')
+                """</span>, (src, count))
+            conn.commit(); conn.close()
+        <span class="ck2">except</span> Exception <span class="ck2">as</span> e:
+            log.error(f<span class="cs">"Health write failed: {e}"</span>)</pre>
+  </div>
+
+  <h3 class="ss">Spider Collection Schedule</h3>
+  <table class="t">
+    <thead><tr><th>Spider</th><th>Source</th><th>Interval</th><th>Items/Run</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>hackernews</td><td>HN Firebase API</td><td>30 min</td><td>~50</td><td>Top + New + Ask stories. No auth.</td></tr>
+      <tr><td>reddit</td><td>PRAW OAuth</td><td>10 min</td><td>~100</td><td>50+ subreddits, hot + rising feeds.</td></tr>
+      <tr><td>news_rss</td><td>200+ RSS feeds</td><td>30 min</td><td>~200</td><td>TechCrunch, Wired, Ars, BBC Tech, etc.</td></tr>
+      <tr><td>youtube_rss</td><td>YouTube channel RSS</td><td>60 min</td><td>~300</td><td>300+ channels. Zero API quota used.</td></tr>
+      <tr><td>youtube_shorts</td><td>YouTube Shorts RSS</td><td>60 min</td><td>~150</td><td>Tagged content_type='short'. Shorts channels.</td></tr>
+      <tr><td>google_trends</td><td>pytrends</td><td>2 hrs</td><td>~100</td><td>5 regions × 20 terms. 2s delay between regions.</td></tr>
+      <tr><td>github</td><td>HTML scrape</td><td>6 hrs</td><td>~90</td><td>Daily + weekly trending. 3 language filters.</td></tr>
+      <tr><td>product_hunt</td><td>RSS feed</td><td>4 hrs</td><td>~60</td><td>3 category feeds. feedparser.</td></tr>
+      <tr><td>arxiv</td><td>Official API</td><td>6 hrs</td><td>~50</td><td>cs.AI, cs.LG, cs.CL categories.</td></tr>
+      <tr><td>wikipedia</td><td>Pageviews API</td><td>Daily</td><td>~200</td><td>Top 1000 articles by day. Free official API.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- P1 SPIDERS -->
+<section id="p1-spiders">
+  <h2 class="st">Phase 1 — Key Spider Implementations</h2>
+  <div class="rule"></div>
+
+  <h3 class="ss">HackerNews Spider (Firebase JSON API — No Auth)</h3>
+  <div class="codeblock">
+    <div class="cbhead"><span class="fname">services/collector/collector/spiders/hackernews_spider.py</span><span class="lang">python</span></div>
+    <pre><span class="ck2">import</span> scrapy, json
+<span class="ck2">from</span> datetime <span class="ck2">import</span> datetime
+<span class="ck2">from</span> shared.models.event <span class="ck2">import</span> RawEvent
+
+HN_BASE = <span class="cs">"https://hacker-news.firebaseio.com/v0"</span>
+
+<span class="ck2">class</span> <span class="cf">HackerNewsSpider</span>(scrapy.Spider):
+    name = <span class="cs">"hackernews"</span>
+    custom_settings = {<span class="cs">"DOWNLOAD_DELAY"</span>: <span class="cn">0.5</span>, <span class="cs">"CONCURRENT_REQUESTS"</span>: <span class="cn">8</span>}
+
+    <span class="ck2">def</span> <span class="cf">start_requests</span>(self):
+        <span class="ck2">for</span> feed <span class="ck2">in</span> [<span class="cs">"topstories"</span>, <span class="cs">"newstories"</span>, <span class="cs">"askstories"</span>]:
+            <span class="ck2">yield</span> scrapy.Request(f<span class="cs">"{HN_BASE}/{feed}.json"</span>,
+                callback=self.parse_ids, cb_kwargs={<span class="cs">"feed"</span>: feed})
+
+    <span class="ck2">def</span> <span class="cf">parse_ids</span>(self, response, feed=<span class="cs">""</span>):
+        ids = json.loads(response.text)[:<span class="cn">60</span>]
+        <span class="ck2">for</span> item_id <span class="ck2">in</span> ids:
+            <span class="ck2">yield</span> scrapy.Request(f<span class="cs">"{HN_BASE}/item/{item_id}.json"</span>,
+                callback=self.parse_item, cb_kwargs={<span class="cs">"feed"</span>: feed})
+
+    <span class="ck2">def</span> <span class="cf">parse_item</span>(self, response, feed=<span class="cs">""</span>):
+        <span class="ck2">try</span>:
+            d = json.loads(response.text)
+            <span class="ck2">if not</span> d <span class="ck2">or</span> d.get(<span class="cs">"type"</span>) <span class="ck2">not in</span> (<span class="cs">"story"</span>, <span class="cs">"ask"</span>): <span class="ck2">return</span>
+            <span class="ck2">if not</span> d.get(<span class="cs">"title"</span>): <span class="ck2">return</span>
+            <span class="ck2">yield</span> {<span class="cs">"event"</span>: RawEvent(
+                source=<span class="cs">"hackernews"</span>,
+                source_id=str(d[<span class="cs">"id"</span>]),
+                url=d.get(<span class="cs">"url"</span>) <span class="ck2">or</span> f<span class="cs">"https://news.ycombinator.com/item?id={d['id']}"</span>,
+                title=d.get(<span class="cs">"title"</span>, <span class="cs">""</span>),
+                body=d.get(<span class="cs">"text"</span>, <span class="cs">""</span>),
+                author=d.get(<span class="cs">"by"</span>, <span class="cs">""</span>),
+                published_at=datetime.utcfromtimestamp(d.get(<span class="cs">"time"</span>, <span class="cn">0</span>)),
+                engagement={<span class="cs">"score"</span>: d.get(<span class="cs">"score"</span>, <span class="cn">0</span>), <span class="cs">"comments"</span>: d.get(<span class="cs">"descendants"</span>, <span class="cn">0</span>)},
+                raw_json=d,
+            )}
+        <span class="ck2">except</span> Exception: <span class="ck2">pass</span></pre>
+  </div>
+
+  <h3 class="ss">Google Trends Spider (pytrends — No Key Required)</h3>
+  <div class="codeblock">
+    <div class="cbhead"><span class="fname">services/collector/collector/spiders/google_trends_spider.py</span><span class="lang">python</span></div>
+    <pre><span class="ck2">import</span> scrapy, time
+<span class="ck2">from</span> datetime <span class="ck2">import</span> datetime
+<span class="ck2">from</span> shared.models.event <span class="ck2">import</span> RawEvent
+<span class="ck2">from</span> shared.logger <span class="ck2">import</span> get_logger
+log = get_logger(<span class="cs">"collector.gtrends"</span>)
+
+REGIONS = [<span class="cs">"US"</span>, <span class="cs">"IN"</span>, <span class="cs">"GB"</span>, <span class="cs">"CA"</span>, <span class="cs">"AU"</span>, <span class="cs">"DE"</span>, <span class="cs">"FR"</span>, <span class="cs">"BR"</span>]
+
+<span class="ck2">class</span> <span class="cf">GoogleTrendsSpider</span>(scrapy.Spider):
+    name = <span class="cs">"google_trends"</span>
+    custom_settings = {<span class="cs">"DOWNLOAD_HANDLERS"</span>: {}}  <span class="cm"># skip Scrapy HTTP</span>
+
+    <span class="ck2">def</span> <span class="cf">start_requests</span>(self):
+        <span class="ck2">yield</span> scrapy.Request(<span class="cs">"data:,"</span>, callback=self.collect)
+
+    <span class="ck2">def</span> <span class="cf">collect</span>(self, response):
+        <span class="ck2">from</span> pytrends.request <span class="ck2">import</span> TrendReq
+        pt = TrendReq(hl=<span class="cs">"en-US"</span>, tz=<span class="cn">360</span>, retries=<span class="cn">2</span>, backoff_factor=<span class="cn">2.0</span>)
+        <span class="ck2">for</span> region <span class="ck2">in</span> REGIONS:
+            <span class="ck2">try</span>:
+                time.sleep(<span class="cn">2.5</span>)  <span class="cm"># REQUIRED — Google blocks without delay</span>
+                df = pt.trending_searches(pn=region)
+                terms = df.iloc[:, <span class="cn">0</span>].tolist()[:<span class="cn">20</span>]
+                <span class="ck2">for</span> rank, term <span class="ck2">in</span> enumerate(terms):
+                    <span class="ck2">if not</span> str(term).strip(): <span class="ck2">continue</span>
+                    <span class="ck2">yield</span> {<span class="cs">"event"</span>: RawEvent(
+                        source=<span class="cs">"google_trends"</span>,
+                        source_id=f<span class="cs">"gt_{region}_{str(term).lower().replace(' ','_')}"</span>,
+                        title=str(term),
+                        body=f<span class="cs">"Trending search in {region}: {term}"</span>,
+                        published_at=datetime.utcnow(),
+                        engagement={<span class="cs">"interest"</span>: max(<span class="cn">100</span> - rank * <span class="cn">5</span>, <span class="cn">10</span>), <span class="cs">"rank"</span>: rank+<span class="cn">1</span>},
+                        raw_json={<span class="cs">"term"</span>: str(term), <span class="cs">"region"</span>: region, <span class="cs">"rank"</span>: rank+<span class="cn">1</span>},
+                    )}
+                log.info(f<span class="cs">"Google Trends {region}: {len(terms)} terms"</span>)
+            <span class="ck2">except</span> Exception <span class="ck2">as</span> e:
+                log.error(f<span class="cs">"Google Trends {region} error: {e}"</span>)</pre>
+  </div>
+</section>
+
+<!-- P1 PROCESSOR -->
+<section id="p1-processor">
+  <h2 class="st">Phase 1 — Week 5: Processor + NLP</h2>
+  <div class="rule"></div>
+  <p class="bd">The processor runs as 2 identical workers sharing a Redis Stream consumer group. Each worker calls XREADGROUP, processes the event through 5 steps (clean → normalize → extract → embed → save), then calls XACK only on success. Failed messages stay in the pending entries list (PEL) for retry.</p>
+
+  <h3 class="ss">Processing Pipeline — 5 Steps</h3>
+  <div class="pipeline">
+    <div class="ps"><div class="ps-n">1</div><div class="ps-l">Clean</div><div class="ps-d">Strip HTML tags with bleach. Filter bot posts and spam patterns (regex). Length check: title ≥ 5 chars, combined text ≥ 10 chars. Return None to drop the item.</div><div class="ps-o">→ cleaned dict</div></div>
+    <div class="ps"><div class="ps-n">2</div><div class="ps-l">Normalize</div><div class="ps-d">Convert platform-specific engagement metrics to a 0–10000 unified scale. Reddit: log_scale(upvotes × 3 + comments × 5). YouTube: log_scale(views/1000 + likes × 2). HN: score × 15 + comments × 8. Google Trends: interest × 80.</div><div class="ps-o">→ engagement int</div></div>
+    <div class="ps"><div class="ps-n">3</div><div class="ps-l">Detect Language</div><div class="ps-d">langdetect on title + body. Route to all-MiniLM-L6-v2 for English, paraphrase-multilingual-MiniLM-L12-v2 for all other languages. Store embedding_model field.</div><div class="ps-o">→ lang + model</div></div>
+    <div class="ps"><div class="ps-n">4</div><div class="ps-l">Extract Features</div><div class="ps-d">spaCy en_core_web_sm for NER (PERSON, ORG, PRODUCT, GPE entities = topics). KeyBERT on title+body[:500] for top 5 keywords. Extract hashtags via regex. Map keywords to category using CATEGORY_MAP dict.</div><div class="ps-o">→ topics, keywords, categories</div></div>
+    <div class="ps"><div class="ps-n">5</div><div class="ps-l">Embed + Save</div><div class="ps-d">SBERT encode(title + ' ' + body[:200]) → 384-dim vector. INSERT INTO content_items ON CONFLICT (content_hash) DO NOTHING. XACK the Redis message only on successful DB write. Log duplicate/filtered/inserted outcome.</div><div class="ps-o">→ content_items row</div></div>
+  </div>
+
+  <h3 class="ss">Engagement Normalization — Per Source</h3>
+  <div class="codeblock">
+    <div class="cbhead"><span class="fname">services/processor/normalizer.py</span><span class="lang">python</span></div>
+    <pre><span class="ck2">import</span> math
+
+<span class="ck2">def</span> <span class="cf">normalize_engagement</span>(source: str, eng: dict) -&gt; int:
+    <span class="cs">"""Convert raw platform engagement to unified 0–10000 scale.
+    Uses log scaling to prevent one viral post from drowning all others."""</span>
+    <span class="ck2">def</span> <span class="cf">log_scale</span>(v: float, cap=<span class="cn">1_000_000</span>) -&gt; int:
+        <span class="ck2">return</span> int(math.log1p(min(v, cap)) / math.log1p(cap) * <span class="cn">10000</span>)
+
+    <span class="ck2">if</span> source == <span class="cs">"hackernews"</span>:
+        score = eng.get(<span class="cs">"score"</span>, <span class="cn">0</span>) * <span class="cn">15</span> + eng.get(<span class="cs">"comments"</span>, <span class="cn">0</span>) * <span class="cn">8</span>
+    <span class="ck2">elif</span> source == <span class="cs">"reddit"</span>:
+        score = eng.get(<span class="cs">"upvotes"</span>, <span class="cn">0</span>) * <span class="cn">3</span> + eng.get(<span class="cs">"comments"</span>, <span class="cn">0</span>) * <span class="cn">5</span>
+    <span class="ck2">elif</span> source == <span class="cs">"youtube"</span>:
+        score = eng.get(<span class="cs">"views"</span>, <span class="cn">0</span>) // <span class="cn">1000</span> + eng.get(<span class="cs">"likes"</span>, <span class="cn">0</span>) * <span class="cn">2</span>
+    <span class="ck2">elif</span> source == <span class="cs">"youtube_shorts"</span>:
+        <span class="cm"># Shorts get boosted — same views = higher signal due to shorter content</span>
+        score = (eng.get(<span class="cs">"views"</span>, <span class="cn">0</span>) // <span class="cn">500</span> + eng.get(<span class="cs">"likes"</span>, <span class="cn">0</span>) * <span class="cn">3</span>) * <span class="cn">1.5</span>
+    <span class="ck2">elif</span> source == <span class="cs">"google_trends"</span>:
+        score = eng.get(<span class="cs">"interest"</span>, <span class="cn">50</span>) * <span class="cn">80</span>
+    <span class="ck2">elif</span> source == <span class="cs">"github"</span>:
+        score = eng.get(<span class="cs">"stars_today"</span>, <span class="cn">0</span>) * <span class="cn">20</span> + eng.get(<span class="cs">"stars"</span>, <span class="cn">0</span>) // <span class="cn">50</span>
+    <span class="ck2">elif</span> source == <span class="cs">"product_hunt"</span>:
+        score = <span class="cn">300</span>  <span class="cm"># base — all PH launches are curated, Phase 3 add upvote data</span>
+    <span class="ck2">elif</span> source <span class="ck2">in</span> (<span class="cs">"instagram"</span>, <span class="cs">"instagram_audio"</span>):
+        <span class="cm"># post_count growth is the signal — parse count string</span>
+        count_str = eng.get(<span class="cs">"post_count_str"</span>, <span class="cs">"0"</span>)
+        multiplier = (<span class="cn">1_000_000</span> <span class="ck2">if</span> <span class="cs">"M"</span> <span class="ck2">in</span> count_str <span class="ck2">else</span>
+                      <span class="cn">1_000</span> <span class="ck2">if</span> <span class="cs">"K"</span> <span class="ck2">in</span> count_str <span class="ck2">else</span> <span class="cn">1</span>)
+        <span class="ck2">try</span>: base = float(count_str.replace(<span class="cs">"M"</span>,<span class="cs">""</span>).replace(<span class="cs">"K"</span>,<span class="cs">""</span>).replace(<span class="cs">","</span>,<span class="cs">""</span>).strip())
+        <span class="ck2">except</span>: base = <span class="cn">0</span>
+        score = base * multiplier
+    <span class="ck2">elif</span> source == <span class="cs">"news_rss"</span>:
+        score = <span class="cn">200</span>  <span class="cm"># base — news is medium signal</span>
+    <span class="ck2">elif</span> source == <span class="cs">"arxiv"</span>:
+        score = <span class="cn">150</span>  <span class="cm"># base — academic papers are early signal</span>
+    <span class="ck2">else</span>:
+        score = <span class="cn">100</span>
+
+    <span class="ck2">return</span> log_scale(max(score, <span class="cn">0</span>))</pre>
+  </div>
+</section>
+
+<!-- P1 TRENDING -->
+<section id="p1-trending">
+  <h2 class="st">Phase 1 — Week 5: Trend Engine (Keyword Scorer)</h2>
+  <div class="rule"></div>
+  <p class="bd">The Phase 1 trend engine uses keyword-level scoring, not cluster-level (that comes in Phase 2). Every 15 minutes, it counts keyword occurrences in a 1-hour window vs 24-hour baseline, calculates velocity and source diversity, and writes the top 100 keywords to Redis.</p>
+  <div class="codeblock">
+    <div class="cbhead"><span class="fname">services/trend_engine/scorer.py (Phase 1 — keyword mode)</span><span class="lang">python</span></div>
+    <pre><span class="ck2">import</span> psycopg2, redis, json, os, math
+<span class="ck2">from</span> datetime <span class="ck2">import</span> datetime, timedelta
+<span class="ck2">from</span> collections <span class="ck2">import</span> defaultdict
+<span class="ck2">from</span> shared.logger <span class="ck2">import</span> get_logger
+log = get_logger(<span class="cs">"trend_engine"</span>)
+
+<span class="ck2">def</span> <span class="cf">score_keywords</span>() -&gt; list:
+    conn = psycopg2.connect(os.environ[<span class="cs">"DATABASE_URL_SYNC"</span>])
+    r = redis.from_url(os.environ[<span class="cs">"REDIS_URL"</span>])
+    now = datetime.utcnow()
+    cur = conn.cursor()
+
+    <span class="cm"># Load recent items — 1h and 24h windows</span>
+    cur.execute(<span class="cs">"""
+        SELECT keywords, engagement, source, created_at
+        FROM content_items
+        WHERE created_at > %s AND keywords IS NOT NULL
+    """</span>, (now - timedelta(hours=<span class="cn">24</span>),))
+    rows = cur.fetchall()
+
+    kw_1h = defaultdict(lambda: {<span class="cs">"count"</span>:<span class="cn">0</span>, <span class="cs">"eng"</span>:<span class="cn">0</span>, <span class="cs">"sources"</span>:set()})
+    kw_24h = defaultdict(<span class="ck2">lambda</span>: {<span class="cs">"count"</span>:<span class="cn">0</span>})
+    cutoff_1h = now - timedelta(hours=<span class="cn">1</span>)
+
+    <span class="ck2">for</span> keywords, eng, source, created_at <span class="ck2">in</span> rows:
+        <span class="ck2">for</span> kw <span class="ck2">in</span> (keywords <span class="ck2">or</span> []):
+            kw = kw.lower().strip()
+            <span class="ck2">if</span> len(kw) &lt; <span class="cn">3</span>: <span class="ck2">continue</span>
+            kw_24h[kw][<span class="cs">"count"</span>] += <span class="cn">1</span>
+            <span class="ck2">if</span> created_at.replace(tzinfo=<span class="cs">None</span>) &gt; cutoff_1h:
+                kw_1h[kw][<span class="cs">"count"</span>] += <span class="cn">1</span>
+                kw_1h[kw][<span class="cs">"eng"</span>] += eng <span class="ck2">or</span> <span class="cn">0</span>
+                kw_1h[kw][<span class="cs">"sources"</span>].add(source)
+
+    results = []
+    <span class="ck2">for</span> kw, data <span class="ck2">in</span> kw_1h.items():
+        count_1h = data[<span class="cs">"count"</span>]
+        count_24h = kw_24h[kw][<span class="cs">"count"</span>]
+        hourly_avg = count_24h / <span class="cn">24</span>
+        velocity = count_1h / max(hourly_avg, <span class="cn">0.1</span>)
+        diversity = len(data[<span class="cs">"sources"</span>]) / <span class="cn">10.0</span>  <span class="cm"># 0–1 (10 sources = max)</span>
+        eng_score = math.log1p(data[<span class="cs">"eng"</span>]) / math.log1p(<span class="cn">10_000_000</span>)
+
+        <span class="cm"># Composite score — diversity is multiplicative (single-source spikes penalised)</span>
+        score = (velocity * <span class="cn">0.5</span> + eng_score * <span class="cn">0.3</span> + diversity * <span class="cn">0.2</span>) * <span class="cn">100</span> * min(diversity + <span class="cn">0.2</span>, <span class="cn">1.0</span>)
+
+        results.append({
+            <span class="cs">"keyword"</span>: kw, <span class="cs">"velocity"</span>: round(velocity, <span class="cn">3</span>),
+            <span class="cs">"trend_score"</span>: round(score, <span class="cn">2</span>),
+            <span class="cs">"count_1h"</span>: count_1h, <span class="cs">"count_24h"</span>: count_24h,
+            <span class="cs">"sources"</span>: list(data[<span class="cs">"sources"</span>]), <span class="cs">"diversity"</span>: round(diversity, <span class="cn">3</span>),
+        })
+
+    results.sort(key=<span class="ck2">lambda</span> x: x[<span class="cs">"trend_score"</span>], reverse=True)
+    top_100 = results[:<span class="cn">100</span>]
+    r.set(<span class="cs">"trend:leaderboard"</span>, json.dumps(top_100), ex=<span class="cn">1200</span>)  <span class="cm"># 20-min TTL</span>
+    log.info(f<span class="cs">"Scored {len(kw_1h)} keywords, top score: {top_100[0]['trend_score'] if top_100 else 0}"</span>)
+    conn.close()
+    <span class="ck2">return</span> top_100</pre>
+  </div>
+</section>
+
+<!-- P1 API -->
+<section id="p1-api">
+  <h2 class="st">Phase 1 — Week 6: FastAPI Layer</h2>
+  <div class="rule"></div>
+  <p class="bd">5 endpoints. All reads from Redis cache first, then DB. No JWT yet — API key header is sufficient for Phase 1. All responses are Pydantic models for automatic OpenAPI docs.</p>
+  <table class="t">
+    <thead><tr><th>Endpoint</th><th>Description</th><th>Cache TTL</th></tr></thead>
+    <tbody>
+      <tr><td><code>GET /api/v1/trends/leaderboard</code></td><td>Top 100 trending keywords. Read from Redis "trend:leaderboard" key. Falls back to DB query if cache miss.</td><td>20 minutes</td></tr>
+      <tr><td><code>GET /api/v1/trends/feed</code></td><td>Latest 50 content_items, sorted by engagement DESC. Supports ?source= and ?category= filters.</td><td>2 minutes</td></tr>
+      <tr><td><code>GET /api/v1/trends/heatmap</code></td><td>Keyword counts by hour for the last 24 hours. Used for the heatmap visualization on the dashboard.</td><td>10 minutes</td></tr>
+      <tr><td><code>GET /api/v1/trends/search</code></td><td>Full-text search on content_items.title using PostgreSQL ILIKE. Returns 20 results. Not cached (dynamic query).</td><td>None</td></tr>
+      <tr><td><code>GET /api/v1/health</code></td><td>Pipeline health: last run time, items per source, error status. Read from pipeline_health table.</td><td>1 minute</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- P1 DASHBOARD -->
+<section id="p1-dashboard">
+  <h2 class="st">Phase 1 — Week 7: Next.js Dashboard</h2>
+  <div class="rule"></div>
+  <p class="bd">Deployed to Vercel free tier. Two pages: a trend leaderboard and a pipeline health page. SWR polls the FastAPI every 30 seconds for live updates. No auth UI yet — the API key is hardcoded in environment variables for internal use.</p>
+  <div class="grid2">
+    <div class="card p1t">
+      <h5>📊 Trend Leaderboard Page (<code>/</code>)</h5>
+      <ul>
+        <li>Top 100 trending keywords with velocity scores</li>
+        <li>Source diversity indicators (which platforms feed each trend)</li>
+        <li>Trend status badges: 🔺 Emerging · 🚀 Growing · 💥 Exploding</li>
+        <li>24-hour sparkline chart per keyword</li>
+        <li>Filter by category (AI, Business, Creator, Finance, etc.)</li>
+        <li>SWR polling every 30 seconds</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h5>🔧 Pipeline Health Page (<code>/health</code>)</h5>
+      <ul>
+        <li>Per-source status: last run time, items collected</li>
+        <li>Green/yellow/red status indicators</li>
+        <li>Items-per-day chart for each source</li>
+        <li>Error log display for failed spider runs</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- P1 DEPLOY -->
+<section id="p1-deploy">
+  <h2 class="st">Phase 1 — Week 8: Production Deployment (Free)</h2>
+  <div class="rule"></div>
+  <p class="bd">The entire Phase 1 stack runs on &lt;$10/mo. Here's the exact deployment layout:</p>
+  <table class="kv">
+    <tr><td>Neon.tech</td><td>Free PostgreSQL + TimescaleDB + pgvector. 0.5 GB limit. Enough for ~500k content_items. Connect from all Railway services via DATABASE_URL.</td></tr>
+    <tr><td>Railway Service 1</td><td>Collector + Redis in one service. Run Redis via a background shell command in Dockerfile, then start APScheduler. ~$5/mo. Set SERVICE_NAME=collector env var.</td></tr>
+    <tr><td>Railway Service 2</td><td>Processor (2 workers). CMD: <code>python -m consumer &amp; python -m consumer</code>. ~$5/mo. Shares Redis URL with Service 1.</td></tr>
+    <tr><td>Railway Service 3</td><td>Trend Engine (scorer). Runs every 15 minutes via APScheduler. Can share with clusterer in Phase 2. ~$5/mo.</td></tr>
+    <tr><td>Railway Service 4</td><td>FastAPI. Port 8000. Uvicorn with 2 workers. Exposes public URL for Vercel to call. ~$5/mo.</td></tr>
+    <tr><td>Vercel</td><td>Next.js dashboard. Free tier. Set NEXT_PUBLIC_API_URL=https://your-api.railway.app.</td></tr>
+    <tr><td>Cloudflare R2</td><td>Free 10GB. Raw event archive. boto3 from all Railway services.</td></tr>
+    <tr><td>Total</td><td>~$20/mo (4 Railway services). Can reduce to 2 services by combining collector+processor and engine+API.</td></tr>
+  </table>
+  <div class="codeblock">
+    <div class="cbhead"><span class="fname">services/collector/Dockerfile</span><span class="lang">dockerfile</span></div>
+    <pre>FROM python:3.11-slim
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y redis-server && rm -rf /var/lib/apt/lists/*
+
+COPY shared/ ./shared/
+COPY services/collector/ ./
+RUN pip install --no-cache-dir -r requirements.txt
+RUN python -m spacy download en_core_web_sm
+
+<span class="cm"># Start Redis sidecar + collector</span>
+CMD ["sh", "-c", "redis-server --daemonize yes && python scheduler.py"]</pre>
+  </div>
+</section>
+
+<!-- P1 TESTING -->
+<section id="p1-testing">
+  <h2 class="st">Phase 1 — Testing Strategy</h2>
+  <div class="rule"></div>
+  <h3 class="ss">Unit Tests (pytest)</h3>
+  <div class="codeblock">
+    <div class="cbhead"><span class="fname">tests/test_normalizer.py</span><span class="lang">python</span></div>
+    <pre><span class="ck2">import</span> pytest
+<span class="ck2">from</span> services.processor.normalizer <span class="ck2">import</span> normalize_engagement
+
+<span class="ck2">def</span> <span class="cf">test_reddit_normalization</span>():
+    score = normalize_engagement(<span class="cs">"reddit"</span>, {<span class="cs">"upvotes"</span>: <span class="cn">1000</span>, <span class="cs">"comments"</span>: <span class="cn">100</span>})
+    <span class="ck2">assert</span> <span class="cn">0</span> &lt; score &lt;= <span class="cn">10000</span>
+
+<span class="ck2">def</span> <span class="cf">test_youtube_shorts_gets_boost</span>():
+    yt_score = normalize_engagement(<span class="cs">"youtube"</span>, {<span class="cs">"views"</span>: <span class="cn">100000</span>})
+    short_score = normalize_engagement(<span class="cs">"youtube_shorts"</span>, {<span class="cs">"views"</span>: <span class="cn">100000</span>})
+    <span class="ck2">assert</span> short_score &gt;= yt_score, <span class="cs">"Shorts should get engagement boost"</span>
+
+<span class="ck2">def</span> <span class="cf">test_google_trends_top_rank_highest</span>():
+    top = normalize_engagement(<span class="cs">"google_trends"</span>, {<span class="cs">"interest"</span>: <span class="cn">100</span>, <span class="cs">"rank"</span>: <span class="cn">1</span>})
+    bottom = normalize_engagement(<span class="cs">"google_trends"</span>, {<span class="cs">"interest"</span>: <span class="cn">10</span>, <span class="cs">"rank"</span>: <span class="cn">20</span>})
+    <span class="ck2">assert</span> top &gt; bottom
+
+<span class="ck2">def</span> <span class="cf">test_instagram_million_posts</span>():
+    score = normalize_engagement(<span class="cs">"instagram"</span>, {<span class="cs">"post_count_str"</span>: <span class="cs">"2.3M"</span>})
+    <span class="ck2">assert</span> score &gt; <span class="cn">0</span></pre>
+  </div>
+
+  <h3 class="ss">Integration Tests — Pipeline Health Check</h3>
+  <div class="term">
+    <span class="p">$ </span><span class="c">DATABASE_URL_SYNC=... REDIS_URL=... python scripts/check_pipeline.py</span>
+    <span class="k">✓ Postgres: connected, 15,423 rows in content_items</span>
+    <span class="k">✓ Redis: PONG, raw_events stream has 12 pending messages</span>
+    <span class="k">✓ Latest hackernews: 18 minutes ago (OK)</span>
+    <span class="k">✓ Latest reddit: 6 minutes ago (OK)</span>
+    <span class="k">✓ Latest youtube_shorts: 52 minutes ago (OK)</span>
+    <span class="k">✓ Latest google_trends: 1h 42m ago (OK)</span>
+    <span class="k">✓ Trend leaderboard: 100 keywords, top score: 87.4</span>
+    <span class="k">✓ R2 archive: last write 6 minutes ago</span>
+    <span class="k">All checks passed. Pipeline healthy.</span>
+  </div>
+</section>
+
+<!-- P1 DONE -->
+<section id="p1-done">
+  <h2 class="st">Phase 1 Done Criteria</h2>
+  <div class="rule"></div>
+  <p class="bd">Do not start Phase 2 until ALL of these pass:</p>
+  <ul class="chklist">
+    <li><div class="chk"></div>Pipeline runs 48 consecutive hours without crash or data gap</li>
+    <li><div class="chk"></div>All 10 sources collecting on schedule (check pipeline_health table)</li>
+    <li><div class="chk"></div>YouTube Shorts items tagged with content_type='short' in DB</li>
+    <li><div class="chk"></div>500+ content_items ingested per day</li>
+    <li><div class="chk"></div>Trend leaderboard returns 50+ keywords with score > 10</li>
+    <li><div class="chk"></div>All 5 FastAPI endpoints return correct JSON responses</li>
+    <li><div class="chk"></div>Next.js dashboard loads and updates live data</li>
+    <li><div class="chk"></div>Cloudflare R2 has raw event archives (not just empty)</li>
+    <li><div class="chk"></div>GitHub Actions CI runs all tests green on every push</li>
+    <li><div class="chk"></div>pytest coverage ≥ 80% on processor/ and trend_engine/</li>
+    <li><div class="chk"></div>check_pipeline.py passes all checks from production Railway</li>
+  </ul>
+</section>
+
+<!-- ════ PHASE 2 ════ -->
+<section id="p2">
+  <h2 class="st">Phase 2 — Intelligence Layer (Weeks 9–18)</h2>
+  <div class="rule b"></div>
+  <div class="phase-card p2">
+    <div class="ph-head p2h">
+      <div>
+        <h3>Phase 2: Intelligence</h3>
+        <p>Transform raw keyword scoring into semantic clustering. Add Instagram and TikTok scraping. Build the opportunity engine. Add JWT auth and user accounts. Deliver cluster-level trend intelligence that no keyword tool can match.</p>
+      </div>
+      <div class="ph-badge">Weeks 9–18</div>
+    </div>
+    <div class="ph-body">
+      <div class="ph-col">
+        <h5>Part 1 (Wk 9–13)</h5>
+        <ul>
+          <li>SBERT embedding backfill for all existing items</li>
+          <li>UMAP + HDBSCAN clustering engine (hourly)</li>
+          <li>4-metric cluster scorer replaces keyword scorer</li>
+          <li>Clusterer service with auto-labeling</li>
+          <li>API v2: /clusters, /clusters/{id} endpoints</li>
+        </ul>
+      </div>
+      <div class="ph-col">
+        <h5>Part 2 (Wk 14–18)</h5>
+        <ul>
+          <li>Instagram Playwright spider (hashtags + audio)</li>
+          <li>TikTok Discover spider (Playwright)</li>
+          <li>Nitter RSS spider (Twitter trends)</li>
+          <li>Stack Overflow spider</li>
+          <li>Opportunity engine (gaps, urgency, regions)</li>
+          <li>JWT auth + user tiers</li>
+          <li>Watchlists + email alerts (Resend free)</li>
+        </ul>
+      </div>
+      <div class="ph-col">
+        <h5>Cost (Monthly)</h5>
+        <ul>
+          <li>Same infra as P1: ~$20/mo Railway</li>
+          <li>Resend email: $0 (free 3k/mo)</li>
+          <li>GPT-4o-mini cluster labels: ~$2–5/mo</li>
+          <li>Playwright (Instagram/TikTok): $0 (self-hosted)</li>
+          <li><strong>Total: ~$25/mo</strong></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- P2 EMBEDDINGS -->
+<section id="p2-embeddings">
+  <h2 class="st">Phase 2 — Weeks 9–10: SBERT Embeddings</h2>
+  <div class="rule b"></div>
+  <p class="bd">Phase 1 stored embeddings in the DB but never used them. Phase 2 uses them. First: backfill embeddings for all existing items (run the backfill script once). Then: confirm the processor is generating embeddings for all new items. Check embedding coverage: must be &gt;95% before clustering starts.</p>
+  <div class="callout info"><strong>Why SBERT not TF-IDF?</strong>TF-IDF treats "AI Agents" and "Agentic AI" as completely different. SBERT generates semantic embeddings where these appear close together in 384-dimensional space. Without semantic embeddings, clustering groups items by shared keywords — not shared meaning. SBERT is non-negotiable for cross-platform trend detection.</div>
+  <div class="term">
+    <span class="p">$ </span><span class="c">PYTHONPATH=. DATABASE_URL_SYNC=postgresql://trendradar:secret@localhost/trendradar \</span>
+    <span class="c">  python scripts/backfill_embeddings.py</span>
+    <span class="k">[backfill] Loading SBERT model all-MiniLM-L6-v2 ...</span>
+    <span class="k">[backfill] Items missing embeddings: 12,847</span>
+    <span class="k">[backfill] 1,000/12,847 (7.8%) | 48.3 items/s | ETA 4.8 min</span>
+    <span class="k">[backfill] Done. 12,847 embedded, 0 errors in 265.9s</span>
+    <span class="p">$ </span><span class="c">docker exec -it trendradar_pg psql -U trendradar -c \</span>
+    <span class="c">  "SELECT ROUND(100.0*COUNT(*) FILTER (WHERE embedding IS NOT NULL)/COUNT(*),1) AS pct FROM content_items WHERE created_at > NOW() - INTERVAL '48 hours'"</span>
+    <span class="k"> pct</span>
+    <span class="k">------</span>
+    <span class="k"> 99.4  ← must be ≥ 95% before starting clustering</span>
+  </div>
+</section>
+
+<!-- P2 CLUSTERING -->
+<section id="p2-clustering">
+  <h2 class="st">Phase 2 — Weeks 11–12: HDBSCAN Clustering Engine</h2>
+  <div class="rule b"></div>
+  <table class="kv">
+    <tr><td>Why HDBSCAN</td><td>K-Means requires knowing the number of clusters in advance — impossible for trends. HDBSCAN finds clusters of arbitrary count and shape. Marks outliers as noise (label -1) instead of forcing them into the nearest cluster. Correct algorithm for evolving, unknown-count trend data.</td></tr>
+    <tr><td>UMAP first, always</td><td>HDBSCAN on raw 384-dim vectors is slow (O(n log n)) and degrades at high dimensions. UMAP reduces 384 → 10 dims while preserving neighborhood relationships. UMAP + HDBSCAN is the standard ML literature approach for high-dimensional clustering.</td></tr>
+    <tr><td>min_cluster_size=5</td><td>Minimum 5 items to be called a cluster (a trend). With 500+ items/day, this gives rich clustering. Increase to 10 if too many small clusters appear.</td></tr>
+    <tr><td>48h sliding window</td><td>Cluster only the last 48 hours of items. Older content is irrelevant to current trends. This keeps UMAP + HDBSCAN runtime under 90 seconds even at 50k items.</td></tr>
+    <tr><td>Noise is normal</td><td>Expect 20–35% of items to be noise (label -1). These are niche posts with no similar peers. They still contribute to keyword scores — just not to cluster scoring.</td></tr>
+    <tr><td>Run hourly</td><td>Trends emerge and evolve faster than daily. Hourly clustering ensures the leaderboard reflects the last hour of internet activity, not yesterday's.</td></tr>
+  </table>
+</section>
+
+<!-- P2 SCORING -->
+<section id="p2-scoring">
+  <h2 class="st">Phase 2 — Week 13: 4-Metric Cluster Scoring</h2>
+  <div class="rule b"></div>
+  <p class="bd">Replace the Phase 1 keyword scorer with a cluster-level 4-metric scorer. This produces a single 0–100 trend score per cluster that accounts for growth rate, acceleration, total engagement, and cross-platform confirmation.</p>
+  <div class="codeblock">
+    <div class="cbhead"><span class="fname">services/trend_engine/scorer.py (Phase 2 — cluster mode)</span><span class="lang">python</span></div>
+    <pre><span class="ck2">def</span> <span class="cf">score_cluster</span>(cluster_id: int, history: list[dict]) -&gt; dict:
+    <span class="cs">"""
+    4-metric composite score for a trend cluster.
+    history: list of {scored_at, item_count, engagement} dicts, oldest first.
+
+    Returns: {velocity, momentum, engagement_score, source_diversity, trend_score, status}
+    """</span>
+    <span class="ck2">if</span> len(history) &lt; <span class="cn">2</span>:
+        <span class="ck2">return</span> {<span class="cs">"trend_score"</span>: <span class="cn">0</span>, <span class="cs">"status"</span>: <span class="cs">"emerging"</span>}
+
+    now = history[-<span class="cn">1</span>]
+    prev = history[-<span class="cn">2</span>] <span class="ck2">if</span> len(history) &gt;= <span class="cn">2</span> <span class="ck2">else</span> history[<span class="cn">0</span>]
+    older = history[-<span class="cn">4</span>] <span class="ck2">if</span> len(history) &gt;= <span class="cn">4</span> <span class="ck2">else</span> history[<span class="cn">0</span>]
+
+    <span class="cm"># 1. Velocity: how fast is the cluster growing vs recent baseline?</span>
+    avg_past = sum(h[<span class="cs">"item_count"</span>] <span class="ck2">for</span> h <span class="ck2">in</span> history[-<span class="cn">6</span>:-<span class="cn">1</span>]) / max(len(history[-<span class="cn">6</span>:-<span class="cn">1</span>]), <span class="cn">1</span>)
+    velocity = now[<span class="cs">"item_count"</span>] / max(avg_past, <span class="cn">0.5</span>)  <span class="cm"># ratio: 2.0 = growing at 2x rate</span>
+
+    <span class="cm"># 2. Momentum: is velocity itself increasing? (acceleration)</span>
+    vel_now = now[<span class="cs">"item_count"</span>] - prev[<span class="cs">"item_count"</span>]
+    vel_old = prev[<span class="cs">"item_count"</span>] - older[<span class="cs">"item_count"</span>]
+    momentum = vel_now - vel_old  <span class="cm"># positive = accelerating</span>
+    momentum_score = min(max((momentum + <span class="cn">50</span>) / <span class="cn">100</span>, <span class="cn">0</span>), <span class="cn">1</span>)
+
+    <span class="cm"># 3. Log-scaled engagement sum</span>
+    eng_score = math.log1p(now[<span class="cs">"engagement"</span>]) / math.log1p(<span class="cn">10_000_000</span>)
+
+    <span class="cm"># 4. Source diversity (0–1). Critical: single-source spikes get penalised.</span>
+    diversity = now.get(<span class="cs">"source_diversity"</span>, <span class="cn">0.3</span>)
+
+    <span class="cm"># Composite — diversity is multiplicative multiplier (min 0.2 so nothing drops to zero)</span>
+    raw = (velocity * <span class="cn">0.5</span> + momentum_score * <span class="cn">0.2</span> + eng_score * <span class="cn">0.3</span>) * <span class="cn">100</span>
+    trend_score = raw * (diversity + <span class="cn">0.2</span>)  <span class="cm"># max multiplier = 1.2</span>
+    trend_score = min(trend_score, <span class="cn">100</span>)
+
+    <span class="cm"># Status classification</span>
+    <span class="ck2">if</span> trend_score &gt;= <span class="cn">80</span>: status = <span class="cs">"exploding"</span>
+    <span class="ck2">elif</span> trend_score &gt;= <span class="cn">55</span>: status = <span class="cs">"growing"</span>
+    <span class="ck2">elif</span> trend_score &gt;= <span class="cn">30</span>: status = <span class="cs">"emerging"</span>
+    <span class="ck2">elif</span> trend_score &gt;= <span class="cn">15</span>: status = <span class="cs">"mature"</span>
+    <span class="ck2">else</span>: status = <span class="cs">"declining"</span>
+
+    <span class="ck2">return</span> {
+        <span class="cs">"velocity"</span>: round(velocity, <span class="cn">3</span>),
+        <span class="cs">"momentum"</span>: round(momentum_score, <span class="cn">3</span>),
+        <span class="cs">"engagement_score"</span>: round(eng_score, <span class="cn">3</span>),
+        <span class="cs">"source_diversity"</span>: round(diversity, <span class="cn">3</span>),
+        <span class="cs">"trend_score"</span>: round(trend_score, <span class="cn">2</span>),
+        <span class="cs">"status"</span>: status,
+    }</pre>
+  </div>
+</section>
+
+<!-- P2 INSTAGRAM SPIDER -->
+<section id="p2-instagram-spider">
+  <h2 class="st">Phase 2 — Week 14: Instagram Spider Integration</h2>
+  <div class="rule b"></div>
+  <p class="bd">The Instagram spider (built in the Instagram Deep Dive section above) is integrated into the collector's APScheduler. Key scheduler addition:</p>
+  <div class="codeblock">
+    <div class="cbhead"><span class="fname">services/collector/scheduler.py — Phase 2 additions</span><span class="lang">python</span></div>
+    <pre><span class="cm"># Add to Phase 2 schedule in scheduler.py</span>
+<span class="ck2">import</span> asyncio
+<span class="ck2">from</span> collector.spiders.instagram_spider <span class="ck2">import</span> run_instagram_spider
+
+<span class="ck2">def</span> <span class="cf">run_instagram</span>():
+    <span class="cs">"""Wrapper to run async Instagram spider from APScheduler."""</span>
+    <span class="ck2">try</span>:
+        loop = asyncio.new_event_loop()
+        asyncio.set_event_loop(loop)
+        count = loop.run_until_complete(run_instagram_spider(redis_client, None))
+        log.info(f<span class="cs">"Instagram spider done: {count} events"</span>, source=<span class="cs">"instagram"</span>)
+    <span class="ck2">except</span> Exception <span class="ck2">as</span> e:
+        log.error(f<span class="cs">"Instagram spider failed: {e}"</span>, source=<span class="cs">"instagram"</span>)
+    <span class="ck2">finally</span>:
+        loop.close()
+
+<span class="cm"># Add to sched.add_job block:</span>
+sched.add_job(run_instagram, <span class="cs">"interval"</span>, hours=<span class="cn">4</span>, id=<span class="cs">"instagram"</span>,
+    jitter=<span class="cn">300</span>)  <span class="cm"># ±5min jitter prevents detection patterns</span>
+sched.add_job(run_spider, <span class="cs">"interval"</span>, args=[<span class="cs">"tiktok"</span>], hours=<span class="cn">2</span>, id=<span class="cs">"tiktok"</span>)
+sched.add_job(run_spider, <span class="cs">"interval"</span>, args=[<span class="cs">"nitter"</span>],  minutes=<span class="cn">30</span>, id=<span class="cs">"nitter"</span>)
+sched.add_job(run_spider, <span class="cs">"interval"</span>, args=[<span class="cs">"stackoverflow"</span>], hours=<span class="cn">2</span>, id=<span class="cs">"so"</span>)</pre>
+  </div>
+</section>
+
+<!-- P2 TIKTOK -->
+<section id="p2-tiktok">
+  <h2 class="st">Phase 2 — TikTok Discover Spider (Playwright)</h2>
+  <div class="rule b"></div>
+  <p class="bd">TikTok's Discover page lists trending hashtags and sounds. Playwright is required — the page is fully JavaScript-rendered. The approach is nearly identical to Instagram: stealth mode, 2-second delays, max 20 hashtags per run.</p>
+  <div class="codeblock">
+    <div class="cbhead"><span class="fname">services/collector/collector/spiders/tiktok_spider.py</span><span class="lang">python</span></div>
+    <pre><span class="ck2">import</span> asyncio, json
+<span class="ck2">from</span> playwright.async_api <span class="ck2">import</span> async_playwright
+<span class="ck2">from</span> shared.models.event <span class="ck2">import</span> RawEvent
+<span class="ck2">from</span> datetime <span class="ck2">import</span> datetime
+<span class="ck2">from</span> shared.logger <span class="ck2">import</span> get_logger
+log = get_logger(<span class="cs">"collector.tiktok"</span>)
+
+<span class="ck2">async def</span> <span class="cf">run_tiktok_spider</span>(redis_client) -&gt; int:
+    count = <span class="cn">0</span>
+    <span class="ck2">async with</span> async_playwright() <span class="ck2">as</span> pw:
+        browser = <span class="ck2">await</span> pw.chromium.launch(headless=True,
+            args=[<span class="cs">"--no-sandbox"</span>, <span class="cs">"--disable-blink-features=AutomationControlled"</span>])
+        ctx = <span class="ck2">await</span> browser.new_context(
+            user_agent=<span class="cs">"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36"</span>,
+            locale=<span class="cs">"en-US"</span>,
+        )
+        page = <span class="ck2">await</span> ctx.new_page()
+        <span class="ck2">try</span>:
+            <span class="ck2">from</span> playwright_stealth <span class="ck2">import</span> stealth_async
+            <span class="ck2">await</span> stealth_async(page)
+        <span class="ck2">except</span>: <span class="ck2">pass</span>
+
+        <span class="ck2">await</span> page.goto(<span class="cs">"https://www.tiktok.com/discover"</span>, timeout=<span class="cn">30000</span>)
+        <span class="ck2">await</span> asyncio.sleep(<span class="cn">3</span>)
+
+        <span class="cm"># Extract trending hashtag elements</span>
+        hashtag_els = <span class="ck2">await</span> page.query_selector_all(<span class="cs">'a[href*="/tag/"]'</span>)
+        seen = set()
+        <span class="ck2">for</span> el <span class="ck2">in</span> hashtag_els[:<span class="cn">30</span>]:
+            <span class="ck2">try</span>:
+                href = <span class="ck2">await</span> el.get_attribute(<span class="cs">"href"</span>) <span class="ck2">or</span> <span class="cs">""</span>
+                tag_name = href.split(<span class="cs">"/tag/"</span>)[-<span class="cn">1</span>].rstrip(<span class="cs">"/"</span>)
+                <span class="ck2">if not</span> tag_name <span class="ck2">or</span> tag_name <span class="ck2">in</span> seen: <span class="ck2">continue</span>
+                seen.add(tag_name)
+                redis_client.xadd(<span class="cs">"raw_events"</span>, RawEvent(
+                    source=<span class="cs">"tiktok"</span>,
+                    source_id=f<span class="cs">"tt_tag_{tag_name}"</span>,
+                    title=f<span class="cs">"#{tag_name}"</span>,
+                    body=f<span class="cs">"Trending hashtag on TikTok: #{tag_name}"</span>,
+                    published_at=datetime.utcnow(),
+                    engagement={}, raw_json={<span class="cs">"tag"</span>: tag_name, <span class="cs">"platform"</span>: <span class="cs">"tiktok"</span>},
+                ).to_stream_dict())
+                count += <span class="cn">1</span>
+            <span class="ck2">except</span>: <span class="ck2">pass</span>
+        <span class="ck2">await</span> browser.close()
+    <span class="ck2">return</span> count</pre>
+  </div>
+</section>
+
+<!-- P2 OPPORTUNITY -->
+<section id="p2-opportunity">
+  <h2 class="st">Phase 2 — Week 15: Opportunity Engine</h2>
+  <div class="rule b"></div>
+  <p class="bd">The opportunity engine runs every hour (after the clusterer finishes) and writes actionable content opportunities to the opportunities table. Each opportunity has a type, competition level, urgency window, and score. This is the feature that justifies a paid subscription.</p>
+  <table class="kv">
+    <tr><td>early_mover</td><td>Cluster with status='emerging', trend_score rising, item_count &lt; 50. Low competition: few people have created content yet. Urgency: 24–48 hours before mainstream.</td></tr>
+    <tr><td>platform_gap</td><td>Trend confirmed on 3+ platforms but missing from a specific platform (e.g., trending on Reddit + HN + YouTube but 0 Instagram posts). Perfect content format opportunity.</td></tr>
+    <tr><td>regional_gap</td><td>Cluster has strong engagement from US/UK items but few or no items tagged IN/BR/DE/AU. The same topic has not reached those markets — import opportunity.</td></tr>
+    <tr><td>audio_format</td><td>Audio trend on both Instagram and TikTok but YouTube Shorts hasn't picked it up yet. Create a Shorts video with that audio + trending topic = algorithmic boost on all 3 platforms.</td></tr>
+    <tr><td>riding_wave</td><td>Cluster status='exploding', still within the first 12 hours. Window is closing but creating content NOW still captures significant organic reach before saturation.</td></tr>
+  </table>
+</section>
+
+<!-- P2 AUTH -->
+<section id="p2-auth">
+  <h2 class="st">Phase 2 — Week 16–17: JWT Auth + User Tiers</h2>
+  <div class="rule b"></div>
+  <p class="bd">Phase 2 adds proper JWT auth (access + refresh tokens). Four user tiers control which features and API endpoints are accessible.</p>
+  <table class="t">
+    <thead><tr><th>Tier</th><th>Access</th><th>Rate Limit</th><th>Price (Phase 3)</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Free</strong></td><td>Top 10 trends only, 24h delay, no opportunities</td><td>30 req/min</td><td>$0</td></tr>
+      <tr><td><strong>Creator</strong></td><td>Top 50 trends, real-time, opportunities board, 3 watchlists</td><td>120 req/min</td><td>$19/mo (Phase 3)</td></tr>
+      <tr><td><strong>Pro</strong></td><td>All 100 trends, API access, 10 watchlists, regional data, audio trends</td><td>300 req/min</td><td>$79/mo (Phase 3)</td></tr>
+      <tr><td><strong>Agency</strong></td><td>Unlimited, white-label API, priority support, custom watchlists</td><td>1000 req/min</td><td>$299/mo (Phase 3)</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- P2 ALERTS -->
+<section id="p2-alerts">
+  <h2 class="st">Phase 2 — Week 17: Alert Service (Email)</h2>
+  <div class="rule b"></div>
+  <p class="bd">Alert service polls trend_scores every 5 minutes. When a cluster matching a user watchlist crosses the min_score threshold, send an email via Resend (3,000 emails/mo free). Check alert_log to prevent duplicate alerts within 24 hours per user per cluster.</p>
+  <div class="callout ok"><strong>Resend — Best Free Email API</strong>Resend (resend.com) gives 3,000 emails/mo free with no credit card required. The developer experience is excellent. Register your sending domain in 10 minutes. Free tier is sufficient for Phase 2 with up to ~200 active users.</div>
+</section>
+
+<!-- P2 DONE -->
+<section id="p2-done">
+  <h2 class="st">Phase 2 Done Criteria</h2>
+  <div class="rule b"></div>
+  <ul class="chklist">
+    <li><div class="chk"></div>Embedding coverage ≥ 95% across content_items</li>
+    <li><div class="chk"></div>Clusterer running hourly, producing 15–40 clusters per run</li>
+    <li><div class="chk"></div>Cross-platform clustering works: same topic from Reddit + HN + YouTube in one cluster</li>
+    <li><div class="chk"></div>Instagram hashtags AND audio trends appearing in DB</li>
+    <li><div class="chk"></div>TikTok trending tags appearing in DB</li>
+    <li><div class="chk"></div>YouTube Shorts audio cross-correlated with Instagram audio</li>
+    <li><div class="chk"></div>Opportunity engine writing to opportunities table hourly</li>
+    <li><div class="chk"></div>JWT auth working: register → login → access protected endpoints</li>
+    <li><div class="chk"></div>Email alerts firing for test watchlist trigger</li>
+    <li><div class="chk"></div>Alert deduplication working (no duplicate emails within 24h)</li>
+    <li><div class="chk"></div>Dashboard showing cluster leaderboard, not just keywords</li>
+  </ul>
+</section>
+
+<!-- ════ PHASE 3 ════ -->
+<section id="p3">
+  <h2 class="st">Phase 3 — Product Layer (Weeks 19–28)</h2>
+  <div class="rule g"></div>
+  <div class="phase-card p3">
+    <div class="ph-head p3h">
+      <div>
+        <h3>Phase 3: Product</h3>
+        <p>Add 7-day trend forecasting with Prophet. Regional intelligence. Trending audio tracking as a first-class feature. Stripe billing to monetize. AI-generated trend briefs for Pro/Agency users.</p>
+      </div>
+      <div class="ph-badge">Weeks 19–28</div>
+    </div>
+    <div class="ph-body">
+      <div class="ph-col">
+        <h5>Delivers</h5>
+        <ul>
+          <li>Prophet 7-day trend forecasts</li>
+          <li>Regional intelligence (IN/BR/DE/AU)</li>
+          <li>Audio trends first-class feature</li>
+          <li>Pinterest API (visual trends)</li>
+          <li>Stripe billing + 3 paid tiers</li>
+          <li>AI trend briefs (GPT-4o-mini)</li>
+          <li>Dashboard v3 with forecasts + opportunities</li>
+        </ul>
+      </div>
+      <div class="ph-col">
+        <h5>Key Engineering</h5>
+        <ul>
+          <li>Prophet requires ≥14 data points per cluster — 2 weeks minimum</li>
+          <li>Stripe webhooks: checkout.session.completed → upgrade tier</li>
+          <li>AI briefs: batch via GPT-4o-mini, cache 24h, ~$0.01/brief</li>
+          <li>pgvector similarity search for "related trends" feature</li>
+          <li>TimescaleDB continuous aggregates for regional dashboards</li>
+        </ul>
+      </div>
+      <div class="ph-col">
+        <h5>Cost (Monthly)</h5>
+        <ul>
+          <li>Infra: ~$25/mo Railway (same)</li>
+          <li>Stripe: 2.9% + 30¢ per transaction</li>
+          <li>OpenAI briefs: ~$10–30/mo</li>
+          <li>Supabase Pro (upgrade DB): $25/mo</li>
+          <li><strong>Target: cover with first 5 paying users</strong></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- P3 FORECAST -->
+<section id="p3-forecast">
+  <h2 class="st">Phase 3 — Weeks 19–20: Prophet Trend Forecasting</h2>
+  <div class="rule g"></div>
+  <p class="bd">Facebook Prophet is a time-series model that requires a history of (timestamp, value) pairs. For each active cluster with ≥14 data points in trend_scores, run Prophet daily to forecast the next 7 days. Store predictions in trend_forecasts with confidence intervals.</p>
+  <div class="callout tip"><strong>Prophet is free and runs locally</strong><code>pip install prophet</code>. It uses Stan (a probabilistic programming language) under the hood but requires no GPU and no external API calls. Runtime: ~5–15 seconds per cluster on CPU. With 30 active clusters, forecast run takes 5–8 minutes daily — run at 3am UTC when load is lowest.</div>
+</section>
+
+<!-- P3 REGIONAL -->
+<section id="p3-regional">
+  <h2 class="st">Phase 3 — Weeks 21–22: Regional Intelligence</h2>
+  <div class="rule g"></div>
+  <p class="bd">Regional intelligence answers: "This trend is strong in the US — has it reached India/Brazil/Germany yet?" Data already exists: Google Trends spider collects per-region, and content_items has a region field set from source metadata. Build aggregations:</p>
+  <table class="kv">
+    <tr><td>Regional heatmap</td><td>For each active cluster, count items grouped by region. Display as percentage of total. US=60%, IN=5%, GB=15% → high regional gap opportunity for India.</td></tr>
+    <tr><td>Regional trend velocity</td><td>Calculate velocity separately per region. A cluster with velocity=3x in IN while US is at 1.5x = trend accelerating faster in India.</td></tr>
+    <tr><td>Import opportunity</td><td>When a cluster has velocity>2 in one region but &lt;0.5 in another, create a regional_gap opportunity. This is highly actionable for international creators.</td></tr>
+  </table>
+</section>
+
+<!-- P3 AUDIO -->
+<section id="p3-audio-trends">
+  <h2 class="st">Phase 3 — Week 23: Audio &amp; Trending Sounds (First-Class Feature)</h2>
+  <div class="rule g"></div>
+  <p class="bd">By Phase 3, you have months of Instagram audio data and YouTube Shorts audio data. Build a dedicated audio trends feature:</p>
+  <div class="grid2">
+    <div class="card p3t">
+      <h5>🎵 Audio Trend Leaderboard</h5>
+      <p>Rank sounds by: (Reels using sound in last 48h) × (TikTok use count) × (Shorts videos with same audio). Sounds appearing on all 3 platforms = maximum opportunity score.</p>
+    </div>
+    <div class="card p3t">
+      <h5>📈 Audio Momentum Tracker</h5>
+      <p>Track how fast a sound's usage is growing. A sound going from 1k Reels to 10k Reels in 24 hours is a stronger signal than a sound that has been at 50k Reels for a week.</p>
+    </div>
+  </div>
+  <div class="callout tip"><strong>How to Get Reels Count for a Sound</strong>When you visit instagram.com/reels/audio/{audio_id}/ with Playwright, the page shows "X Reels" using this sound. Scrape this page for the top 50 trending audio IDs from your audio_trends table. Set up a dedicated scheduler job to refresh Reels counts every 6 hours for the top 50 sounds.</div>
+</section>
+
+<!-- P3 BILLING -->
+<section id="p3-billing">
+  <h2 class="st">Phase 3 — Weeks 24–25: Stripe Billing</h2>
+  <div class="rule g"></div>
+  <p class="bd">Add Stripe subscription billing. Three paid tiers: Creator $19/mo, Pro $79/mo, Agency $299/mo. The billing flow: user clicks "Upgrade" → Stripe Checkout page → payment → webhook fires → DB updates user.tier → user gets access to new features on next API request.</p>
+  <div class="callout warn"><strong>Use Stripe Test Mode First</strong>Build the entire billing flow in Stripe test mode (sk_test_ key). Fully test the webhook flow, subscription cancellation, and tier downgrade before switching to live mode (sk_live_). Billing bugs in production cost real money and users.</div>
+</section>
+
+<!-- P3 AI BRIEFS -->
+<section id="p3-ai-briefs">
+  <h2 class="st">Phase 3 — Weeks 26–28: AI Trend Briefs</h2>
+  <div class="rule g"></div>
+  <p class="bd">For each top-50 cluster, generate a 2–3 sentence trend brief using GPT-4o-mini (~$0.01 per cluster). Cache the brief for 24 hours. Show to Pro/Agency users as the "Trend Brief" feature on the cluster detail page. This dramatically increases perceived value over raw trend scores.</p>
+  <div class="codeblock">
+    <div class="cbhead"><span class="fname">services/trend_engine/brief_generator.py</span><span class="lang">python</span></div>
+    <pre><span class="ck2">from</span> openai <span class="ck2">import</span> OpenAI
+<span class="ck2">import</span> os, json
+
+client = OpenAI(api_key=os.environ[<span class="cs">"OPENAI_API_KEY"</span>])
+
+<span class="ck2">def</span> <span class="cf">generate_trend_brief</span>(cluster_label: str, keywords: list, sources: list,
+                         velocity: float, status: str) -&gt; str:
+    <span class="cs">"""Generate a 2-3 sentence trend brief. Costs ~$0.001 per call."""</span>
+    prompt = f<span class="cs">"""You are a trend analyst. Write a 2-3 sentence brief about a trending topic.
+
+Topic: {cluster_label}
+Keywords: {', '.join(keywords[:8])}
+Platforms: {', '.join(set(sources[:6]))}
+Status: {status} (velocity: {velocity:.1f}x baseline)
+
+Write for a content creator or marketer who needs to decide if they should create content about this trend NOW. Be specific, actionable, and cite which platforms it's trending on. Do not use generic phrases like 'gaining traction' or 'going viral'. Max 60 words."""</span>
+
+    resp = client.chat.completions.create(
+        model=<span class="cs">"gpt-4o-mini"</span>,
+        messages=[{<span class="cs">"role"</span>: <span class="cs">"user"</span>, <span class="cs">"content"</span>: prompt}],
+        max_tokens=<span class="cn">120</span>, temperature=<span class="cn">0.7</span>,
+    )
+    <span class="ck2">return</span> resp.choices[<span class="cn">0</span>].message.content.strip()</pre>
+  </div>
+</section>
+
+<!-- P3 DONE -->
+<section id="p3-done">
+  <h2 class="st">Phase 3 Done Criteria</h2>
+  <div class="rule g"></div>
+  <ul class="chklist">
+    <li><div class="chk"></div>Prophet forecasting running daily for all clusters with ≥14 data points</div></li>
+    <li><div class="chk"></div>7-day forecast visible in dashboard for top 20 clusters</li>
+    <li><div class="chk"></div>Regional heatmap showing per-cluster regional distribution</li>
+    <li><div class="chk"></div>Audio trends leaderboard with cross-platform scores</li>
+    <li><div class="chk"></div>Stripe Checkout + webhooks working in test mode</li>
+    <li><div class="chk"></div>Tier enforcement working correctly (Creator can't access Pro endpoints)</li>
+    <li><div class="chk"></div>AI trend briefs generating and caching correctly for Pro+ users</li>
+    <li><div class="chk"></div>First paying user converted</li>
+    <li><div class="chk"></div>MRR ≥ infrastructure cost (break-even)</li>
+  </ul>
+</section>
+
+<!-- ════ PHASE 4 ════ -->
+<section id="p4">
+  <h2 class="st">Phase 4 — Scale (Weeks 29–40)</h2>
+  <div class="rule p"></div>
+  <div class="phase-card p4">
+    <div class="ph-head p4h">
+      <div>
+        <h3>Phase 4: Scale</h3>
+        <p>Migrate to Kafka for high-throughput streams. Build autonomous agents that monitor trends and draft content briefs. Knowledge graph linking trends across time. Infrastructure hardening for 10,000+ users.</p>
+      </div>
+      <div class="ph-badge">Weeks 29–40 · Scale</div>
+    </div>
+    <div class="ph-body">
+      <div class="ph-col">
+        <h5>Autonomous Agents</h5>
+        <ul>
+          <li>Trend Monitor Agent: watches for threshold breaches, auto-drafts alert emails with GPT</li>
+          <li>Content Brief Agent: for each opportunity, drafts a 500-word content brief with hooks, angles, and CTAs</li>
+          <li>Competitive Intel Agent: tracks which trends competitors have covered already</li>
+        </ul>
+      </div>
+      <div class="ph-col">
+        <h5>Knowledge Graph</h5>
+        <ul>
+          <li>Link clusters across time: "AI Agents Q1 2025" → "MCP Tools Q2 2025" → "Agentic Workflows Q3 2025"</li>
+          <li>Track how trends evolve, split, merge, and die</li>
+          <li>Retroactive analysis: "what did this trend turn into?"</li>
+          <li>Graph database: Neo4j or pgvector similarity chains</li>
+        </ul>
+      </div>
+      <div class="ph-col">
+        <h5>Infrastructure Scale</h5>
+        <ul>
+          <li>Kafka replaces Redis Streams for 1M+ events/day</li>
+          <li>Supabase Pro or dedicated RDS for 10M+ rows</li>
+          <li>Kubernetes (k3s or EKS) for autoscaling spiders</li>
+          <li>Cloudflare Workers for API edge caching</li>
+          <li>DataDog for full observability at scale</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════ TESTING ════ -->
+<section id="testing">
+  <h2 class="st">Full Testing Strategy</h2>
+  <div class="rule"></div>
+  <h3 class="ss">Test Structure</h3>
+  <div class="codeblock">
+    <div class="cbhead"><span class="fname">Project test layout</span><span class="lang">text</span></div>
+    <pre>tests/
+├── unit/
+│   ├── test_cleaner.py         ← HTML stripping, bot filter, length check
+│   ├── test_normalizer.py      ← engagement scoring per source (see above)
+│   ├── test_extractor.py       ← keyword + entity extraction
+│   ├── test_embedder.py        ← SBERT output shape (384 dims)
+│   ├── test_scorer.py          ← keyword + cluster scoring formulas
+│   └── test_audio_tracker.py  ← cross-platform audio correlation
+├── integration/
+│   ├── test_pipeline.py        ← end-to-end: HN item → content_items row
+│   ├── test_api.py             ← FastAPI endpoint response contracts
+│   └── test_clusterer.py      ← HDBSCAN produces valid clusters
+└── e2e/
+    └── test_e2e_pipeline.py    ← full pipeline smoke test (needs live DB)</pre>
+  </div>
+
+  <h3 class="ss">Key Tests to Write</h3>
+  <table class="t">
+    <thead><tr><th>Test</th><th>What It Verifies</th><th>Priority</th></tr></thead>
+    <tbody>
+      <tr><td>test_normalizer.py</td><td>YouTube Shorts gets 1.5x boost vs regular YouTube for same views. Instagram M/K/B suffix parsing. Google Trends rank=1 &gt; rank=20.</td><td>🔴 Critical</td></tr>
+      <tr><td>test_cleaner.py</td><td>HTML stripped from body. Items shorter than 10 chars return None. Known spam patterns filtered.</td><td>🔴 Critical</td></tr>
+      <tr><td>test_scorer.py</td><td>Velocity formula correct. Single-source cluster penalized vs multi-source. Status thresholds correct.</td><td>🔴 Critical</td></tr>
+      <tr><td>test_api.py</td><td>All 5 Phase 1 endpoints return HTTP 200. Response schema matches Pydantic model. Cache miss falls back to DB.</td><td>🟠 High</td></tr>
+      <tr><td>test_embedder.py</td><td>English text → all-MiniLM-L6-v2 → 384-dim vector. Non-English text routes to multilingual model. Similar text has cosine similarity &gt;0.7.</td><td>🟠 High</td></tr>
+      <tr><td>test_audio_tracker.py</td><td>Cross-platform audio SQL query correctly joins instagram + youtube_shorts sources. Partial name matching works.</td><td>🟡 Medium</td></tr>
+      <tr><td>test_clusterer.py</td><td>With 200+ embeddings, HDBSCAN produces at least 3 clusters. No cluster has fewer than min_cluster_size items. Labels are non-empty strings.</td><td>🟡 Medium</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="ss">CI Pipeline (GitHub Actions)</h3>
+  <div class="codeblock">
+    <div class="cbhead"><span class="fname">.github/workflows/ci.yml</span><span class="lang">yaml</span></div>
+    <pre><span class="ck">name:</span> CI
+<span class="ck">on:</span> [push, pull_request]
+
+<span class="ck">jobs:</span>
+  <span class="ck">test:</span>
+    <span class="ck">runs-on:</span> ubuntu-latest
+    <span class="ck">services:</span>
+      <span class="ck">postgres:</span>
+        <span class="ck">image:</span> timescale/timescaledb:latest-pg15
+        <span class="ck">env:</span>
+          POSTGRES_USER: trendradar
+          POSTGRES_PASSWORD: secret
+          POSTGRES_DB: trendradar
+        <span class="ck">ports:</span> [<span class="cs">"5432:5432"</span>]
+      <span class="ck">redis:</span>
+        <span class="ck">image:</span> redis:7-alpine
+        <span class="ck">ports:</span> [<span class="cs">"6379:6379"</span>]
+    <span class="ck">steps:</span>
+      - <span class="ck">uses:</span> actions/checkout@v4
+      - <span class="ck">uses:</span> actions/setup-python@v5
+        <span class="ck">with:</span> {<span class="ck">python-version:</span> <span class="cs">"3.11"</span>}
+      - <span class="ck">run:</span> pip install -r services/processor/requirements.txt
+      - <span class="ck">run:</span> python -m spacy download en_core_web_sm
+      - <span class="ck">run:</span> |
+          PYTHONPATH=. DATABASE_URL_SYNC=postgresql://trendradar:secret@localhost:5432/trendradar \
+          REDIS_URL=redis://localhost:6379/0 \
+          pytest tests/unit/ tests/integration/ -v --tb=short --cov=services --cov-report=term-missing
+      - <span class="ck">run:</span> echo "Coverage check" && pytest --cov-fail-under=80</pre>
+  </div>
+</section>
+
+<!-- ════ ERROR HANDLING ════ -->
+<section id="errors">
+  <h2 class="st">Error Handling Patterns</h2>
+  <div class="rule"></div>
+  <table class="kv">
+    <tr><td>Spider 429 Too Many Requests</td><td>Catch in spider middleware. Exponential backoff: wait 2min, 4min, 8min. After 3 failures, skip this run and log error with source name. APScheduler will retry on the next interval. Never crash the whole collector for one spider's failure.</td></tr>
+    <tr><td>Redis connection failure</td><td>Wrap all Redis calls in try/except. If Redis is down, write events to a local SQLite fallback queue. On Redis reconnect, flush the SQLite queue. This prevents data loss during Redis restarts.</td></tr>
+    <tr><td>SBERT embedding failure</td><td>Set embedding=None, needs_embedding=True in content_items. The backfill script will retry these. Never crash the processor on embedding errors — the item is still valuable for keyword scoring even without an embedding.</td></tr>
+    <tr><td>Playwright timeout (Instagram)</td><td>Set timeout=30000 on page.goto(). Catch TimeoutError separately from other exceptions. On timeout: log "Instagram timeout" with the URL, skip the page, continue to next hashtag. Reset browser context every 10 pages to avoid memory leaks.</td></tr>
+    <tr><td>DB connection pool exhaustion</td><td>Use asyncpg with pool_size=5 per service. If pool is exhausted, FastAPI returns HTTP 503 (not 500). Client SWR retries automatically. Set pool_recycle=300 seconds to prevent stale connections.</td></tr>
+    <tr><td>Neon DB auto-suspend (free tier)</td><td>Neon free tier suspends after 5 minutes of inactivity. First request after suspend takes 1–3 seconds to cold-start. Implement a keepalive: APScheduler runs a simple SELECT 1 every 4 minutes from the processor service.</td></tr>
+  </table>
+</section>
+
+<!-- ════ COSTS ════ -->
+<section id="costs">
+  <h2 class="st">Zero-Cost Infrastructure — Phase by Phase</h2>
+  <div class="rule"></div>
+  <table class="t">
+    <thead><tr><th>Phase</th><th>Service</th><th>Option</th><th>Monthly Cost</th><th>Limit</th></tr></thead>
+    <tbody>
+      <tr><td rowspan="7"><strong>All Phases</strong></td><td>PostgreSQL</td><td>Neon.tech free tier</td><td>$0</td><td>0.5 GB storage, 191 compute hrs/mo</td></tr>
+      <tr><td>Redis</td><td>Self-hosted in Railway container</td><td>$0 (included in service cost)</td><td>256 MB RAM</td></tr>
+      <tr><td>Object Storage (R2)</td><td>Cloudflare R2 free</td><td>$0</td><td>10 GB storage, 1M requests/mo</td></tr>
+      <tr><td>Frontend hosting</td><td>Vercel free tier</td><td>$0</td><td>100 GB bandwidth/mo</td></tr>
+      <tr><td>CI/CD</td><td>GitHub Actions</td><td>$0</td><td>2000 min/mo public repos</td></tr>
+      <tr><td>Error tracking</td><td>Sentry free tier</td><td>$0</td><td>5000 errors/mo</td></tr>
+      <tr><td>Email alerts</td><td>Resend free tier</td><td>$0</td><td>3000 emails/mo</td></tr>
+      <tr><td><strong>Phase 1</strong></td><td>Backend workers</td><td>Railway (collector + processor + engine + API)</td><td>~$20/mo</td><td>4 × $5 services</td></tr>
+      <tr><td><strong>Phase 2</strong></td><td>Backend workers</td><td>Same Railway + slight RAM bump for Playwright</td><td>~$25/mo</td><td>Add Playwright memory</td></tr>
+      <tr><td><strong>Phase 3</strong></td><td>Database (upgrade)</td><td>Supabase Pro (when Neon 0.5GB fills up)</td><td>$25/mo</td><td>8 GB storage</td></tr>
+      <tr><td><strong>Phase 3</strong></td><td>AI briefs</td><td>OpenAI GPT-4o-mini</td><td>~$5–30/mo</td><td>Depends on cluster count</td></tr>
+      <tr><td colspan="3"><strong>Phase 1 Total</strong></td><td colspan="2"><strong>~$20/mo</strong> — recoverable with 2 Creator subscribers at $19/mo</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ════ ENV VARS ════ -->
+<section id="envvars">
+  <h2 class="st">All Environment Variables</h2>
+  <div class="rule"></div>
+  <div class="codeblock">
+    <div class="cbhead"><span class="fname">.env (root — gitignored)</span><span class="lang">env</span></div>
+    <pre><span class="cm"># ── POSTGRES ───────────────────────────────────────────────────</span>
+DATABASE_URL=postgresql+asyncpg://trendradar:secret@localhost:5432/trendradar
+DATABASE_URL_SYNC=postgresql://trendradar:secret@localhost:5432/trendradar
+<span class="cm"># Production (Neon): replace both with your Neon connection strings</span>
+
+<span class="cm"># ── REDIS ──────────────────────────────────────────────────────</span>
+REDIS_URL=redis://localhost:6379/0
+<span class="cm"># Production (self-hosted in Railway): redis://localhost:6379/0 (same container)</span>
+
+<span class="cm"># ── REDDIT ─────────────────────────────────────────────────────</span>
+REDDIT_CLIENT_ID=your_client_id_here
+REDDIT_CLIENT_SECRET=your_client_secret_here
+REDDIT_USER_AGENT=ContentTrendRadar/1.0 by YourRedditUsername
+
+<span class="cm"># ── YOUTUBE ────────────────────────────────────────────────────</span>
+YOUTUBE_API_KEY=AIzaSy_your_key_here
+<span class="cm"># IMPORTANT: Use ONLY for stats enrichment. Use RSS feeds for collection.</span>
+
+<span class="cm"># ── CLOUDFLARE R2 ──────────────────────────────────────────────</span>
+R2_ACCOUNT_ID=your_cloudflare_account_id
+R2_ACCESS_KEY_ID=your_r2_access_key_id
+R2_SECRET_ACCESS_KEY=your_r2_secret_access_key
+R2_BUCKET_NAME=trend-radar-raw
+R2_ENDPOINT_URL=https://YOUR_ACCOUNT_ID.r2.cloudflarestorage.com
+
+<span class="cm"># ── API AUTH ───────────────────────────────────────────────────</span>
+<span class="cm"># Generate: python3 -c "import secrets; print(secrets.token_hex(32))"</span>
+JWT_SECRET_KEY=your_64_char_hex_secret_here
+CORS_ORIGINS=http://localhost:3000,https://your-dashboard.vercel.app
+
+<span class="cm"># ── OPENAI (Phase 2+ optional — cluster labeling + briefs) ─────</span>
+OPENAI_API_KEY=sk-proj-...your_key_here
+
+<span class="cm"># ── CLUSTERING TUNING ──────────────────────────────────────────</span>
+CLUSTER_MIN_SIZE=5
+CLUSTER_WINDOW_HOURS=48
+CLUSTER_RUN_INTERVAL=60
+
+<span class="cm"># ── RESEND (Phase 2+ email alerts) ─────────────────────────────</span>
+RESEND_API_KEY=re_live_...your_key_here
+RESEND_FROM_EMAIL=alerts@yourdomain.com
+
+<span class="cm"># ── STRIPE (Phase 3+ billing) ──────────────────────────────────</span>
+STRIPE_SECRET_KEY=sk_test_...your_key_here
+STRIPE_WEBHOOK_SECRET=whsec_...your_signing_secret
+STRIPE_CREATOR_PRICE_ID=price_...creator_monthly
+STRIPE_PRO_PRICE_ID=price_...pro_monthly
+STRIPE_AGENCY_PRICE_ID=price_...agency_monthly
+
+<span class="cm"># ── FRONTEND URL ───────────────────────────────────────────────</span>
+FRONTEND_URL=https://your-dashboard.vercel.app
+
+<span class="cm"># ── SENTRY ─────────────────────────────────────────────────────</span>
+SENTRY_DSN=https://your_dsn@o0.ingest.sentry.io/0
+
+<span class="cm"># ── MISC ───────────────────────────────────────────────────────</span>
+ENVIRONMENT=development
+LOG_LEVEL=INFO
+SERVICE_NAME=local</pre>
+  </div>
+  <div class="callout danger">
+    <strong>Security: Never Commit .env to Git</strong>
+    Every key above must be in .env. Every .env file must be in .gitignore. Check <code>git status</code> before every commit for the first 3 months until it's muscle memory. A leaked Reddit client secret or Cloudflare API key can result in significant charges and account bans.
+  </div>
+</section>
+
+<!-- FOOTER -->
+<div style="margin-top:80px;padding-top:32px;border-top:1px solid var(--border);text-align:center;color:var(--faint);font-size:12px;font-family:'DM Mono',monospace">
+  Content Trend Radar — Master Build Guide v3.0 · Free-First · All Platforms · 40 Weeks · Production Grade
+</div>
+
+</main>
+
+<script>
+// Active nav link on scroll
+const sections = document.querySelectorAll('section[id], div.hero');
+const links = document.querySelectorAll('.nl');
+const obs = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      links.forEach(l => l.classList.remove('on'));
+      const active = document.querySelector(`.nl[href="#${e.target.id}"]`);
+      if (active) active.classList.add('on');
+    }
+  });
+}, { threshold: 0.15, rootMargin: '-80px 0px -60% 0px' });
+document.querySelectorAll('section[id]').forEach(s => obs.observe(s));
+</script>
+</body>
+</html>

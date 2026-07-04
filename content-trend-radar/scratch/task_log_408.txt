@@ -1,0 +1,18 @@
+
+============================================================
+  CREATORX — FULL END-TO-END PIPELINE RESTORE + REFRESH
+============================================================
+
+✅ Redis connected
+
+============================================================
+  STEP 1: Restoring content_items from raw_events
+============================================================
+Found 2284 raw_events to process...
+  Progress: 100/2284 processed...
+/Users/devanshkewlani/Downloads/trend/content-trend-radar/scratch/../services/processor/cleaner.py:16: MarkupResemblesLocatorWarning: The input looks more like a filename than markup. You may want to open this file and pass the filehandle into Beautiful Soup.
+  soup = BeautifulSoup(text, "lxml")
+  Progress: 200/2284 processed...
+/Users/devanshkewlani/Downloads/trend/content-trend-radar/scratch/../services/processor/cleaner.py:16: MarkupResemblesLocatorWarning: The input looks more like a URL than markup. You may want to use an HTTP client like requests to get the document behind the URL, and feed that document to Beautiful Soup.
+  soup = BeautifulSoup(text, "lxml")
+  Progress: 300/2284 processed...

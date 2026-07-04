@@ -1,0 +1,195 @@
+
+============================================================
+  CREATORX — FULL END-TO-END PIPELINE RESTORE + REFRESH
+============================================================
+
+✅ Redis connected
+
+============================================================
+  STEP 1: Restoring content_items from raw_events
+============================================================
+Found 292 raw_events to process...
+/Users/devanshkewlani/Downloads/trend/content-trend-radar/scratch/../services/processor/cleaner.py:16: MarkupResemblesLocatorWarning: The input looks more like a filename than markup. You may want to open this file and pass the filehandle into Beautiful Soup.
+  soup = BeautifulSoup(text, "lxml")
+/Users/devanshkewlani/Downloads/trend/content-trend-radar/scratch/../services/processor/cleaner.py:60: MarkupResemblesLocatorWarning: The input looks more like a filename than markup. You may want to open this file and pass the filehandle into Beautiful Soup.
+  soup = BeautifulSoup(html_content, "lxml")
+  Progress: 100/292 processed...
+  Progress: 200/292 processed...
+
+✅ Restored 292 content_items from 292 raw_events (0 skipped/dupes)
+
+============================================================
+  STEP 2: Marking content_items for embedding
+============================================================
+✅ Marked 492 items for embedding
+
+============================================================
+  STEP 3: Generating SBERT embeddings
+============================================================
+Loading SBERT model all-MiniLM-L6-v2...
+Model loaded!
+  Embedded 64 items so far...
+  Embedded 128 items so far...
+  Embedded 192 items so far...
+  Embedded 256 items so far...
+  Embedded 320 items so far...
+  Embedded 384 items so far...
+  Embedded 448 items so far...
+  Embedded 492 items so far...
+✅ Generated embeddings for 492 items
+
+============================================================
+  STEP 4: Running HDBSCAN Clustering
+============================================================
+2026-06-28 10:50:48,823 [clusterer] INFO — Clustering cycle starting...
+2026-06-28 10:51:31,009 [clusterer] INFO — Clustering 2284 embedded items
+2026-06-28 10:51:36,747 [clusterer] INFO — Found 36 clusters, 1549 noise points
+2026-06-28 10:53:06,527 [clusterer] INFO — Assigned cluster_id to 735 items
+2026-06-28 10:53:06,544 [clusterer] INFO — Clustering cycle complete
+✅ Clustering complete
+
+============================================================
+  STEP 5: Scoring Trends
+============================================================
+✅ Scored 35 cluster trends + 100 keyword fallback trends
+
+============================================================
+  STEP 6: Detecting Opportunities
+============================================================
+2026-06-28 10:53:24,007 [opportunity_engine] INFO — Opportunity cycle starting...
+2026-06-28 10:53:28,395 [opportunity_engine.blueprints] ERROR — Groq AI generation failed: HTTP Error 403: Forbidden. Trying fallback models or templates.
+2026-06-28 10:53:28,580 [opportunity_engine.blueprints] ERROR — Groq fallback model also failed: HTTP Error 403: Forbidden. Falling back to templates.
+2026-06-28 10:53:29,333 [opportunity_engine.blueprints] ERROR — Groq AI generation failed: HTTP Error 403: Forbidden. Trying fallback models or templates.
+2026-06-28 10:53:29,952 [opportunity_engine.blueprints] ERROR — Groq fallback model also failed: HTTP Error 403: Forbidden. Falling back to templates.
+2026-06-28 10:53:30,440 [opportunity_engine.blueprints] ERROR — Groq AI generation failed: HTTP Error 403: Forbidden. Trying fallback models or templates.
+2026-06-28 10:53:30,661 [opportunity_engine.blueprints] ERROR — Groq fallback model also failed: HTTP Error 403: Forbidden. Falling back to templates.
+2026-06-28 10:53:31,189 [opportunity_engine.blueprints] ERROR — Groq AI generation failed: HTTP Error 403: Forbidden. Trying fallback models or templates.
+2026-06-28 10:53:31,514 [opportunity_engine.blueprints] ERROR — Groq fallback model also failed: HTTP Error 403: Forbidden. Falling back to templates.
+2026-06-28 10:53:32,050 [opportunity_engine.blueprints] ERROR — Groq AI generation failed: HTTP Error 403: Forbidden. Trying fallback models or templates.
+2026-06-28 10:53:32,621 [opportunity_engine.blueprints] ERROR — Groq fallback model also failed: HTTP Error 403: Forbidden. Falling back to templates.
+2026-06-28 10:53:33,305 [opportunity_engine.blueprints] ERROR — Groq AI generation failed: HTTP Error 403: Forbidden. Trying fallback models or templates.
+2026-06-28 10:53:33,649 [opportunity_engine.blueprints] ERROR — Groq fallback model also failed: HTTP Error 403: Forbidden. Falling back to templates.
+2026-06-28 10:53:34,177 [opportunity_engine.blueprints] ERROR — Groq AI generation failed: HTTP Error 403: Forbidden. Trying fallback models or templates.
+2026-06-28 10:53:34,698 [opportunity_engine.blueprints] ERROR — Groq fallback model also failed: HTTP Error 403: Forbidden. Falling back to templates.
+2026-06-28 10:53:35,328 [opportunity_engine.blueprints] ERROR — Groq AI generation failed: HTTP Error 403: Forbidden. Trying fallback models or templates.
+2026-06-28 10:53:35,553 [opportunity_engine.blueprints] ERROR — Groq fallback model also failed: HTTP Error 403: Forbidden. Falling back to templates.
+2026-06-28 10:53:36,439 [opportunity_engine.blueprints] ERROR — Groq AI generation failed: HTTP Error 403: Forbidden. Trying fallback models or templates.
+2026-06-28 10:53:36,765 [opportunity_engine.blueprints] ERROR — Groq fallback model also failed: HTTP Error 403: Forbidden. Falling back to templates.
+2026-06-28 10:53:37,777 [opportunity_engine.blueprints] ERROR — Groq AI generation failed: HTTP Error 403: Forbidden. Trying fallback models or templates.
+2026-06-28 10:53:37,992 [opportunity_engine.blueprints] ERROR — Groq fallback model also failed: HTTP Error 403: Forbidden. Falling back to templates.
+2026-06-28 10:53:38,563 [opportunity_engine.blueprints] ERROR — Groq AI generation failed: HTTP Error 403: Forbidden. Trying fallback models or templates.
+2026-06-28 10:53:38,801 [opportunity_engine.blueprints] ERROR — Groq fallback model also failed: HTTP Error 403: Forbidden. Falling back to templates.
+2026-06-28 10:53:40,199 [opportunity_engine.blueprints] ERROR — Groq AI generation failed: HTTP Error 403: Forbidden. Trying fallback models or templates.
+2026-06-28 10:53:40,477 [opportunity_engine.blueprints] ERROR — Groq fallback model also failed: HTTP Error 403: Forbidden. Falling back to templates.
+2026-06-28 10:53:40,989 [opportunity_engine.blueprints] ERROR — Groq AI generation failed: HTTP Error 403: Forbidden. Trying fallback models or templates.
+2026-06-28 10:53:41,383 [opportunity_engine.blueprints] ERROR — Groq fallback model also failed: HTTP Error 403: Forbidden. Falling back to templates.
+2026-06-28 10:53:41,997 [opportunity_engine.blueprints] ERROR — Groq AI generation failed: HTTP Error 403: Forbidden. Trying fallback models or templates.
+2026-06-28 10:53:42,202 [opportunity_engine.blueprints] ERROR — Groq fallback model also failed: HTTP Error 403: Forbidden. Falling back to templates.
+2026-06-28 10:53:42,698 [opportunity_engine.blueprints] ERROR — Groq AI generation failed: HTTP Error 403: Forbidden. Trying fallback models or templates.
+2026-06-28 10:53:42,880 [opportunity_engine.blueprints] ERROR — Groq fallback model also failed: HTTP Error 403: Forbidden. Falling back to templates.
+2026-06-28 10:53:43,530 [opportunity_engine.blueprints] ERROR — Groq AI generation failed: HTTP Error 403: Forbidden. Trying fallback models or templates.
+2026-06-28 10:53:43,762 [opportunity_engine.blueprints] ERROR — Groq fallback model also failed: HTTP Error 403: Forbidden. Falling back to templates.
+2026-06-28 10:53:44,237 [opportunity_engine.blueprints] ERROR — Groq AI generation failed: HTTP Error 403: Forbidden. Trying fallback models or templates.
+2026-06-28 10:53:44,500 [opportunity_engine.blueprints] ERROR — Groq fallback model also failed: HTTP Error 403: Forbidden. Falling back to templates.
+2026-06-28 10:53:44,989 [opportunity_engine.blueprints] ERROR — Groq AI generation failed: HTTP Error 403: Forbidden. Trying fallback models or templates.
+2026-06-28 10:53:45,186 [opportunity_engine.blueprints] ERROR — Groq fallback model also failed: HTTP Error 403: Forbidden. Falling back to templates.
+2026-06-28 10:53:45,790 [opportunity_engine.blueprints] ERROR — Groq AI generation failed: HTTP Error 403: Forbidden. Trying fallback models or templates.
+2026-06-28 10:53:45,974 [opportunity_engine.blueprints] ERROR — Groq fallback model also failed: HTTP Error 403: Forbidden. Falling back to templates.
+2026-06-28 10:53:46,727 [opportunity_engine.blueprints] ERROR — Groq AI generation failed: HTTP Error 403: Forbidden. Trying fallback models or templates.
+2026-06-28 10:53:47,016 [opportunity_engine.blueprints] ERROR — Groq fallback model also failed: HTTP Error 403: Forbidden. Falling back to templates.
+2026-06-28 10:53:47,638 [opportunity_engine.blueprints] ERROR — Groq AI generation failed: HTTP Error 403: Forbidden. Trying fallback models or templates.
+2026-06-28 10:53:47,875 [opportunity_engine.blueprints] ERROR — Groq fallback model also failed: HTTP Error 403: Forbidden. Falling back to templates.
+2026-06-28 10:53:48,314 [opportunity_engine.blueprints] ERROR — Groq AI generation failed: HTTP Error 403: Forbidden. Trying fallback models or templates.
+2026-06-28 10:53:48,561 [opportunity_engine.blueprints] ERROR — Groq fallback model also failed: HTTP Error 403: Forbidden. Falling back to templates.
+2026-06-28 10:53:49,081 [opportunity_engine.blueprints] ERROR — Groq AI generation failed: HTTP Error 403: Forbidden. Trying fallback models or templates.
+2026-06-28 10:53:49,388 [opportunity_engine.blueprints] ERROR — Groq fallback model also failed: HTTP Error 403: Forbidden. Falling back to templates.
+2026-06-28 10:53:49,559 [opportunity_engine] INFO — Opportunities: 23 new
+✅ Opportunities detected
+
+============================================================
+  STEP 7: Fresh Scraping All Spiders
+============================================================
+
+  🕷  Running google_trends...
+2026-06-28 10:53:50,814 [collector.google_trends] INFO — Google Trends RSS: 10 trends for US
+2026-06-28 10:53:52,774 [collector.google_trends] INFO — Google Trends RSS: 10 trends for IN
+2026-06-28 10:53:54,744 [collector.google_trends] INFO — Google Trends RSS: 10 trends for GB
+2026-06-28 10:53:56,870 [collector.google_trends] INFO — Google Trends RSS: 10 trends for CA
+2026-06-28 10:53:58,945 [collector.google_trends] INFO — Google Trends RSS: 10 trends for AU
+2026-06-28 10:54:01,312 [collector.google_trends] INFO — Google Trends RSS: 10 trends for DE
+2026-06-28 10:54:04,217 [collector.google_trends] INFO — Google Trends RSS: 10 trends for BR
+2026-06-28 10:54:05,808 [collector.google_trends] INFO — Google Trends: 70 trends collected across 7 regions
+     ✅ google_trends: 70 items in 16.0s
+
+  🕷  Running hackernews...
+2026-06-28 10:54:12,872 [collector.hackernews] INFO — HackerNews: 88 events collected
+     ✅ hackernews: 88 items in 7.1s
+
+  🕷  Running rss...
+2026-06-28 10:54:16,782 [collector.rss] ERROR — RSS fetch failed: https://feeds.reuters.com/reuters/businessNews — [Errno 8] nodename nor servname provided, or not known
+2026-06-28 10:54:18,767 [collector.rss] ERROR — RSS fetch failed: https://entrackr.com/feed/ — Client error '404 Not Found' for url 'https://entrackr.com/feed/'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+2026-06-28 10:54:19,180 [collector.rss] ERROR — RSS fetch failed: https://www.financialexpress.com/industry/technology/feed/ — Client error '410 Gone' for url 'https://www.financialexpress.com/industry/technology/feed/'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/410
+2026-06-28 10:54:20,200 [collector.rss] ERROR — RSS fetch failed: https://feeds.bloomberg.com/technology/news.rss — Server error '500 Internal Server Error' for url 'https://feeds.bloomberg.com/technology/news.rss'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/500
+2026-06-28 10:54:23,288 [collector.rss] INFO — RSS: 297 events collected from 35 feeds
+     ✅ rss: 297 items in 10.4s
+
+  🕷  Running youtube_rss...
+2026-06-28 10:54:24,411 [collector.youtube_rss] ERROR — YouTube RSS failed for channel UCWX3yGbODI3RWfMshcSGJhQ: Client error '404 Not Found' for url 'https://www.youtube.com/feeds/videos.xml?channel_id=UCWX3yGbODI3RWfMshcSGJhQ'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+2026-06-28 10:54:24,885 [collector.youtube_rss] ERROR — YouTube RSS failed for channel UCj9NJqEzp-ZSUiBpgmFiFpg: Client error '404 Not Found' for url 'https://www.youtube.com/feeds/videos.xml?channel_id=UCj9NJqEzp-ZSUiBpgmFiFpg'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+2026-06-28 10:54:25,907 [collector.youtube_rss] INFO — YouTube RSS: 110 events collected from 13 channels
+     ✅ youtube_rss: 110 items in 2.6s
+
+  🕷  Running github...
+2026-06-28 10:55:26,501 [collector.github] INFO — GitHub: 236 repos collected
+     ✅ github: 236 items in 60.6s
+
+  🕷  Running product_hunt...
+2026-06-28 10:55:27,339 [collector.product_hunt] INFO — Product Hunt: 30 products collected
+     ✅ product_hunt: 30 items in 0.8s
+
+  🕷  Running arxiv...
+2026-06-28 10:55:49,611 [collector.arxiv] INFO — ArXiv: 90 papers collected
+     ✅ arxiv: 90 items in 22.3s
+
+  🕷  Running youtube_shorts...
+2026-06-28 10:55:50,604 [collector.youtube_shorts] INFO — YouTube Shorts: 18 videos from shorts
+2026-06-28 10:55:53,590 [collector.youtube_shorts] INFO — YouTube Shorts: 32 videos from shortsviral
+2026-06-28 10:55:56,670 [collector.youtube_shorts] INFO — YouTube Shorts: 42 videos from music
+2026-06-28 10:56:03,542 [collector.youtube_shorts] INFO — YouTube Shorts: 22 videos from trending
+2026-06-28 10:56:06,326 [collector.youtube_shorts] INFO — YouTube Shorts: 10 videos from trendingshorts
+2026-06-28 10:56:15,668 [collector.youtube_shorts] INFO — YouTube Shorts: 78 videos from viral
+2026-06-28 10:56:18,045 [collector.youtube_shorts] INFO — YouTube Shorts: 114 total items collected
+     ✅ youtube_shorts: 114 items in 28.4s
+
+  🕷  Running audio_tracker...
+2026-06-28 10:56:18,049 [collector.audio_tracker] INFO — Audio Tracker: aggregated 1 regional keys into audio:instagram:GLOBAL
+2026-06-28 10:56:21,666 [collector.audio_tracker] INFO — Audio Tracker: aggregated 1 regional keys into audio:tiktok:GLOBAL
+2026-06-28 10:56:22,179 [collector.audio_tracker] INFO — Audio Tracker: aggregated 1 regional keys into audio:youtube_shorts:GLOBAL
+2026-06-28 10:56:23,094 [collector.audio_tracker] INFO — Audio tracker: 16 audio trends updated
+     ✅ audio_tracker: 16 items in 5.0s
+
+✅ Fresh scraping done — 1051 new events pushed to Redis stream
+
+============================================================
+  STEP 8: Processing Redis Stream → content_items
+============================================================
+2026-06-28 10:56:23,141 [processor.extractor] INFO — Loading KeyBERT model...
+2026-06-28 10:56:27,634 [processor.extractor] INFO — Loading spaCy en_core_web_sm...
+2026-06-28 10:56:33,475 [processor.consumer] INFO — Processed: google_trends/gt_US_4d9443fb8139 category=tech links=0 kw=['tax justices', 'taxpayers forbes', 'taxpayers taxpayers'] eng=449
+2026-06-28 10:56:35,628 [processor.consumer] INFO — Processed: google_trends/gt_US_4cff782ac351 category=creative links=0 kw=['flyers draft', 'liske nhl', 'philadelphia flyers'] eng=616
+2026-06-28 10:56:37,277 [processor.consumer] INFO — Processed: google_trends/gt_US_ede5314e5fe1 category=creative links=0 kw=['tomas galvas', 'galvas pensburgh', 'galvas tomas'] eng=449
+2026-06-28 10:56:38,924 [processor.consumer] INFO — Processed: google_trends/gt_US_6c6ccebf06ab category=general links=0 kw=['michal oleksiejczuk', 'oleksiejczuk michal', 'vs michal'] eng=550
+2026-06-28 10:56:40,925 [processor.consumer] INFO — Processed: google_trends/gt_US_478eea865c2d category=tech links=0 kw=['leafs trade', 'blues acquire', 'carlo trade'] eng=550
+2026-06-28 10:56:42,571 [processor.consumer] INFO — Processed: google_trends/gt_US_20a5eaa0e412 category=general links=0 kw=['blackhawks select', 'les blackhawks', 'villeneuve second'] eng=449
+2026-06-28 10:56:44,059 [processor.consumer] INFO — Processed: google_trends/gt_US_600a5d684aae category=tech links=0 kw=['héctor bello', 'hector bello', 'bello hector'] eng=449
+2026-06-28 10:56:45,509 [processor.consumer] INFO — Processed: google_trends/gt_US_7689c0462cce category=general links=0 kw=['fireworks ahead', 'fireworks', 'fireworks bans'] eng=500
+2026-06-28 10:56:46,978 [processor.consumer] INFO — Processed: google_trends/gt_US_8670b6af7aad category=tech links=0 kw=['big tigger', 'tigger assault', 'tigger big'] eng=449
+2026-06-28 10:56:48,433 [processor.consumer] INFO — Processed: google_trends/gt_US_56b641a9001d category=general links=0 kw=['2026 qualifiers', '2026 fifa', 'cup 2026'] eng=716
+2026-06-28 10:56:49,982 [processor.consumer] INFO — Processed: google_trends/gt_IN_d99eacc6c1fc category=finance links=0 kw=['indiasportshub avc', 'avc volleyball', 'volleyball match'] eng=383
+2026-06-28 10:56:52,381 [processor.consumer] INFO — Processed: google_trends/gt_IN_9d16c8b4206d category=creative links=0 kw=['ssc aso', 'india ssc', 'notification ssc'] eng=449
+2026-06-28 10:56:53,834 [processor.consumer] INFO — Processed: google_trends/gt_IN_593701d9401c category=tech links=0 kw=['tomorrow weather', 'weather tomorrow', 'today monsoon'] eng=949

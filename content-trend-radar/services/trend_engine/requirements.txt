@@ -1,0 +1,6 @@
+sqlalchemy[asyncio]==2.0.30
+asyncpg==0.29.0
+redis==5.0.1
+apscheduler==3.10.4
+python-dotenv==1.0.1
+sentry-sdk==2.3.1

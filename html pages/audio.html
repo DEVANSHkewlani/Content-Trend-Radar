@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CreatorX — Audio Engine</title>
+  <meta name="description" content="Discover trending sounds and music before they peak. The CreatorX Audio Engine tracks viral audio across TikTok, Reels, and YouTube Shorts."/>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <style>
+    * { box-sizing: border-box; }
+    @keyframes pageFadeIn { from{opacity:0;} to{opacity:1;} }
+    body { background:#050505;color:#fff;font-family:'Inter',sans-serif;overflow-x:hidden;opacity:0;animation:pageFadeIn 0.4s ease forwards; }
+    .material-symbols-outlined { font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24; }
+
+    /* --- RADIAL SIDE NAVIGATION --- */
+    /* --- RADIAL SIDE NAVIGATION --- */
+    .radial-menu-wrapper {
+      position: fixed;
+      left: 0;
+      top: calc(50% - 65px);
+      width: 60px;
+      height: 130px;
+      z-index: 100000;
+      
+      /* Responsive variables */
+      --menu-r: 24vw;
+      --item-size: 5.5vw;
+      --item-min-size: 64px;
+      --item-max-size: 96px;
+      --item-font-size: 1.8vw;
+      --item-font-min-size: 16px;
+    }
+    @media (max-width: 768px) {
+      .radial-menu-wrapper {
+        top: calc(50% - 55px);
+        width: 50px;
+        height: 110px;
+        --menu-r: 42vw;
+        --item-size: 13vw;
+        --item-min-size: 56px;
+        --item-max-size: 72px;
+        --item-font-size: 4.2vw;
+        --item-font-min-size: 14px;
+      }
+    }
+    .radial-menu-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 5, 5, 0.85);
+      backdrop-filter: blur(35px) saturate(150%);
+      -webkit-backdrop-filter: blur(35px) saturate(150%);
+      z-index: -2;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease, backdrop-filter 0.4s ease;
+    }
+    .radial-menu-wrapper.expanded .radial-menu-overlay {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .radial-menu-trigger {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(10, 10, 12, 0.75);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-left: none;
+      border-radius: 0 65px 65px 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 4px 0 28px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      transition: background 0.3s, border-color 0.3s;
+      z-index: 10;
+    }
+    @media (max-width: 768px) {
+      .radial-menu-trigger {
+        border-radius: 0 55px 55px 0;
+      }
+    }
+    .radial-menu-trigger:hover {
+      background: rgba(232, 168, 124, 0.15);
+      border-color: rgba(232, 168, 124, 0.4);
+    }
+    .radial-menu-trigger-icon {
+      color: #e8a87c;
+      font-size: 26px;
+      margin-left: -4px;
+      transition: transform 0.4s;
+    }
+    @media (max-width: 768px) {
+      .radial-menu-trigger-icon {
+        font-size: 22px;
+      }
+    }
+    .radial-menu-container {
+      position: absolute;
+      left: 0;
+      top: 50%; /* Center of the trigger */
+      pointer-events: none;
+      z-index: 5;
+    }
+    .radial-menu-item {
+      position: absolute;
+      
+      /* Dynamic sizes based on viewport */
+      --actual-size: clamp(var(--item-min-size), var(--item-size), var(--item-max-size));
+      width: var(--actual-size);
+      height: var(--actual-size);
+      left: calc(var(--actual-size) / -2);
+      top: calc(var(--actual-size) / -2);
+      
+      border-radius: 50%;
+      background: rgba(10, 10, 12, 0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(255, 255, 255, 0.45);
+      text-decoration: none;
+      opacity: 0;
+      transform: translate(0, 0) scale(0.6);
+      pointer-events: none;
+      transition: transform 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.2), opacity 0.35s, background 0.3s, border-color 0.3s, color 0.3s;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+    }
+    .radial-menu-item:hover, .radial-menu-item.active {
+      background: var(--n-bg);
+      border-color: var(--n-color);
+      color: var(--n-color);
+    }
+    .radial-menu-item.active {
+      box-shadow: 0 0 20px var(--n-bg);
+    }
+    .radial-menu-item .material-symbols-outlined {
+      font-size: calc(var(--actual-size) * 0.45);
+    }
+    .radial-menu-wrapper.expanded .radial-menu-item {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(calc(var(--menu-r) * var(--mx)), calc(var(--menu-r) * var(--my))) scale(1);
+      transition-delay: var(--delay);
+    }
+    /* Hover scale for item */
+    .radial-menu-wrapper.expanded .radial-menu-item:hover {
+      transform: translate(calc(var(--menu-r) * var(--mx)), calc(var(--menu-r) * var(--my))) scale(1.18);
+      z-index: 100;
+    }
+    .radial-menu-label {
+      position: absolute;
+      left: calc(var(--actual-size) + 18px);
+      color: rgba(255, 255, 255, 0.95);
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+      font-size: clamp(var(--item-font-min-size), var(--item-font-size), 28px);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      opacity: 0;
+      transform: translateX(-15px);
+      transition: opacity 0.3s ease, transform 0.3s ease, color 0.3s ease, text-shadow 0.3s ease;
+      pointer-events: none;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+    }
+    .radial-menu-wrapper.expanded .radial-menu-label {
+      opacity: 1;
+      transform: translateX(0);
+      pointer-events: auto;
+    }
+    .radial-menu-item:hover .radial-menu-label {
+      color: var(--n-color) !important;
+      text-shadow: 0 0 15px var(--n-color);
+      transform: scale(1.1) translateX(5px);
+    }
+
+    .floating-brand {
+      position: fixed;
+      top: 24px;
+      left: 32px;
+      z-index: 99;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 600;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+      color: #fff;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      opacity: 0.6;
+      transition: opacity 0.3s;
+    }
+    .floating-brand:hover {
+      opacity: 1;
+    }
+    .floating-brand span {
+      color: #e8a87c;
+    }
+
+    main { padding-top: 32px; }
+    .hero-wrap { position:relative;overflow:hidden; }
+    .blob { position:absolute;border-radius:50%;filter:blur(90px);pointer-events:none; }
+    .blob-1 { width:520px;height:520px;background:radial-gradient(circle,rgba(180,100,255,0.12) 0%,transparent 70%);top:-120px;right:-80px; }
+    .blob-2 { width:360px;height:360px;background:radial-gradient(circle,rgba(232,168,124,0.1) 0%,transparent 70%);bottom:-60px;left:-80px; }
+
+    .page-max { max-width:1280px;margin:0 auto;padding:72px 64px 80px; }
+    .page-eyebrow { font-size:9px;font-weight:700;letter-spacing:0.25em;text-transform:uppercase;color:rgba(255,255,255,0.28);display:flex;align-items:center;gap:12px;margin-bottom:18px; }
+    .page-eyebrow-line { width:28px;height:1px;background:rgba(255,255,255,0.15); }
+    .page-eyebrow-dot { width:5px;height:5px;border-radius:50%;background:#b89cff; }
+    .page-h1 { font-family:'Outfit',sans-serif;font-weight:500;font-size:clamp(44px,5.5vw,76px);line-height:0.96;letter-spacing:-0.02em;text-transform:uppercase;margin-bottom:16px; }
+    .page-h1 .serif { font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-weight:400;text-transform:none;font-size:0.67em;color:#c9a8f5;opacity:0.82;vertical-align:0.06em;letter-spacing:0; }
+    .page-desc { font-size:14px;line-height:1.7;color:rgba(255,255,255,0.4);max-width:560px;margin-bottom:72px; }
+
+    .section-bar { display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;padding-bottom:18px;border-bottom:1px solid rgba(255,255,255,0.06); }
+    .section-bar-title { font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#fff;display:flex;align-items:center;gap:10px; }
+    .section-bar-dot { width:7px;height:7px;border-radius:50%;background:#b89cff; }
+    .scroll-btns { display:flex;gap:8px; }
+    .scroll-btn { width:38px;height:38px;border:1px solid rgba(255,255,255,0.1);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;background:transparent;transition:all 0.2s; }
+    .scroll-btn:hover { background:rgba(255,255,255,0.06);border-color:rgba(255,255,255,0.25); }
+    .scroll-btn .material-symbols-outlined { font-size:18px; }
+    .time-btns { display:flex;gap:20px; }
+    .time-btn { font-size:9px;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;background:none;border:none;color:rgba(255,255,255,0.3);cursor:pointer;padding:0;font-family:'Inter',sans-serif;transition:color 0.2s; }
+    .time-btn:hover,.time-btn.active { color:#fff; }
+    .time-btn.active { border-bottom:1px solid rgba(255,255,255,0.35);padding-bottom:3px; }
+
+    /* AUDIO CARDS */
+    .audio-cards { display:flex;gap:18px;overflow-x:auto;padding-bottom:20px;scroll-snap-type:x mandatory; }
+    .audio-cards::-webkit-scrollbar { display:none; }
+    .audio-card { flex-shrink:0;width:250px;height:380px;border-radius:24px;padding:26px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;scroll-snap-align:start;position:relative;overflow:hidden;transition:transform 0.22s; }
+    .audio-card:hover { transform:translateY(-5px); }
+    .audio-card-gloss { position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,0.1) 0%,transparent 55%);pointer-events:none;border-radius:inherit; }
+    .audio-card-top { display:flex;align-items:center;justify-content:space-between;position:relative;z-index:1; }
+    .audio-icon-box { width:44px;height:44px;background:rgba(0,0,0,0.2);backdrop-filter:blur(8px);border-radius:14px;display:flex;align-items:center;justify-content:center; }
+    .audio-card-badge { font-size:9px;font-weight:700;letter-spacing:0.16em;text-transform:uppercase;padding:5px 11px;background:rgba(0,0,0,0.2);backdrop-filter:blur(8px);border-radius:99px;color:#fff; }
+    .audio-card-body { position:relative;z-index:1; }
+    .audio-card-title { font-family:'Outfit',sans-serif;font-weight:500;font-size:22px;line-height:1.1;letter-spacing:-0.015em;text-transform:uppercase;margin-bottom:6px; }
+    .audio-card-artist { font-size:10px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;opacity:0.55; }
+    .audio-card-footer { display:flex;align-items:center;justify-content:space-between;padding-top:14px;border-top:1px solid rgba(255,255,255,0.12);position:relative;z-index:1; }
+    .audio-card-uses { font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase; }
+    .heart-btn { cursor:pointer;opacity:0.5;transition:opacity 0.2s; }
+    .heart-btn:hover { opacity:1; }
+
+    /* RADAR */
+    .radar-list { display:flex;flex-direction:column; }
+    .radar-item { border-top:1px solid rgba(255,255,255,0.06);overflow:hidden;cursor:pointer;transition:background 0.2s; }
+    .radar-item:last-child { border-bottom:1px solid rgba(255,255,255,0.06); }
+    .radar-item:hover { background:rgba(255,255,255,0.02); }
+    .radar-item-main { padding:22px 0;display:flex;align-items:center;justify-content:space-between;gap:20px; }
+    .radar-item-left { display:flex;align-items:center;gap:18px;flex:1; }
+    .radar-thumb { width:60px;height:60px;flex-shrink:0;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);border-radius:12px;display:flex;align-items:center;justify-content:center; }
+    .radar-thumb .material-symbols-outlined { font-size:22px;color:rgba(255,255,255,0.28); }
+    .radar-name { font-family:'Outfit',sans-serif;font-weight:500;font-size:16px;letter-spacing:-0.01em;text-transform:uppercase;color:#fff;margin-bottom:3px; }
+    .radar-artist { font-size:10px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:rgba(255,255,255,0.28);margin-bottom:8px; }
+    .wave-vis { display:flex;gap:3px;align-items:flex-end;height:16px; }
+    .wave-bar { width:3px;background:rgba(255,255,255,0.25);border-radius:1px;transition:height 0.15s ease; }
+    .radar-item-right { display:flex;align-items:center;gap:24px; }
+    .radar-stat { text-align:right; }
+    .radar-stat-label { font-size:9px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:rgba(255,255,255,0.22);margin-bottom:3px; }
+    .radar-stat-value { font-family:'Outfit',sans-serif;font-weight:500;font-size:15px;color:#fff; }
+    .radar-actions { display:flex;align-items:center;gap:8px; }
+    .radar-action-btn { width:34px;height:34px;border:1px solid rgba(255,255,255,0.08);border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;background:transparent;transition:all 0.2s; }
+    .radar-action-btn:hover { border-color:rgba(255,255,255,0.25); }
+    .radar-action-btn .material-symbols-outlined { font-size:15px;color:rgba(255,255,255,0.38); }
+    .radar-chevron { font-size:20px;color:rgba(255,255,255,0.2);transition:transform 0.3s,color 0.2s; }
+    .radar-item.active .radar-chevron { transform:rotate(180deg);color:#b89cff; }
+
+    .radar-expand { max-height:0;overflow:hidden;transition:max-height 0.4s cubic-bezier(0.4,0,0.2,1); }
+    .radar-item.active .radar-expand { max-height:280px; }
+    .radar-expand-inner { padding:0 0 26px 78px;display:grid;grid-template-columns:1fr 1fr auto;gap:28px;align-items:start; }
+    .expand-label { font-size:9px;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:rgba(255,255,255,0.25);margin-bottom:10px;display:flex;align-items:center;gap:8px; }
+    .expand-label::before { content:'';width:14px;height:1px;background:rgba(255,255,255,0.12);display:block; }
+    .expand-text { font-size:13px;color:rgba(255,255,255,0.5);margin-bottom:5px; }
+    .expand-highlight { font-size:13px;font-weight:700;color:#fff; }
+    .dist-row { margin-bottom:10px; }
+    .dist-row-top { display:flex;justify-content:space-between;margin-bottom:4px; }
+    .dist-label { font-size:10px;color:rgba(255,255,255,0.32);text-transform:uppercase;letter-spacing:0.08em; }
+    .dist-value { font-size:10px;font-weight:700;color:#fff; }
+    .dist-bg { height:2px;background:rgba(255,255,255,0.06);border-radius:1px; }
+    .dist-fill { height:2px;border-radius:1px;background:rgba(185,156,255,0.5); }
+    .expand-btns { display:flex;flex-direction:column;gap:8px;min-width:150px; }
+    .btn-use { padding:11px;background:#fff;color:#000;font-size:10px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;border:none;cursor:pointer;font-family:'Inter',sans-serif;border-radius:99px;transition:opacity 0.2s; }
+    .btn-use:hover { opacity:0.88; }
+    .btn-save-audio { padding:11px;background:transparent;border:1px solid rgba(255,255,255,0.12);color:rgba(255,255,255,0.5);font-size:10px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;cursor:pointer;font-family:'Inter',sans-serif;border-radius:99px;transition:all 0.2s; }
+    .btn-save-audio:hover { border-color:rgba(255,255,255,0.3);color:#fff; }
+
+    .load-more { margin-top:44px;display:flex;justify-content:center; }
+    .load-more-btn { font-size:10px;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:rgba(255,255,255,0.4);background:transparent;border:1px solid rgba(255,255,255,0.12);padding:14px 44px;cursor:pointer;font-family:'Inter',sans-serif;border-radius:99px;transition:all 0.2s; }
+    .load-more-btn:hover { border-color:rgba(255,255,255,0.35);color:#fff;background:rgba(255,255,255,0.04); }
+
+    footer { border-top:1px solid rgba(255,255,255,0.05);padding:40px 64px;background:#030303; }
+    .footer-inner { max-width:1280px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px; }
+    .footer-copy { font-size:10px;color:rgba(255,255,255,0.18); }
+    .footer-links { display:flex;gap:24px; }
+    .footer-link { font-size:10px;color:rgba(255,255,255,0.22);text-decoration:none;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;transition:color 0.2s; }
+    .footer-link:hover { color:rgba(255,255,255,0.6); }
+
+    @media (max-width:768px) {
+      .nav-inner { padding:0 20px; }
+      .nav-links { display:none; }
+      .page-max { padding:48px 20px 64px; }
+      .radar-expand-inner { grid-template-columns:1fr;gap:16px;padding-left:20px; }
+      footer { padding:24px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- FLOATING BRAND LOGO -->
+  <a href="landing.html" class="floating-brand">
+    <span>&hearts;</span> CreatorX
+  </a>
+
+  <!-- RADIAL SIDE NAVIGATION -->
+  <div class="radial-menu-wrapper" id="radialMenu">
+    <div class="radial-menu-overlay" onclick="toggleRadialMenu()"></div>
+    <div class="radial-menu-trigger" onclick="toggleRadialMenu()">
+      <span class="material-symbols-outlined radial-menu-trigger-icon">chevron_right</span>
+    </div>
+    <div class="radial-menu-container">
+      <a href="trend.html" class="radial-menu-item" style="--mx: 0.616; --my: -0.788; --delay: 0s; --n-color: #ff6b6b; --n-bg: rgba(255, 107, 107, 0.15);">
+        <span class="material-symbols-outlined">trending_up</span>
+        <span class="radial-menu-label">Trends</span>
+      </a>
+      <a href="audio.html" class="radial-menu-item active" style="--mx: 0.899; --my: -0.438; --delay: 0.04s; --n-color: #3ca2fa; --n-bg: rgba(60, 162, 250, 0.15);">
+        <span class="material-symbols-outlined">graphic_eq</span>
+        <span class="radial-menu-label">Audio Engine</span>
+      </a>
+      <a href="opportunities.html" class="radial-menu-item" style="--mx: 1.0; --my: 0; --delay: 0.08s; --n-color: #e8a87c; --n-bg: rgba(232, 168, 124, 0.15);">
+        <span class="material-symbols-outlined">explore</span>
+        <span class="radial-menu-label">Opportunities</span>
+      </a>
+      <a href="predictions.html" class="radial-menu-item" style="--mx: 0.899; --my: 0.438; --delay: 0.12s; --n-color: #a78bfa; --n-bg: rgba(167, 139, 250, 0.15);">
+        <span class="material-symbols-outlined">insights</span>
+        <span class="radial-menu-label">Predictions</span>
+      </a>
+      <a href="profile.html" class="radial-menu-item" style="--mx: 0.616; --my: 0.788; --delay: 0.16s; --n-color: #10b981; --n-bg: rgba(16, 185, 129, 0.15);">
+        <span class="material-symbols-outlined">person</span>
+        <span class="radial-menu-label">Profile & Settings</span>
+      </a>
+    </div>
+  </div>
+
+  <main>
+    <div class="hero-wrap">
+      <div class="blob blob-1"></div>
+      <div class="blob blob-2"></div>
+      <div class="page-max" style="padding-bottom:0;">
+        <div class="page-eyebrow">
+          <span class="page-eyebrow-line"></span>
+          <span class="page-eyebrow-dot"></span>
+          Live Insights
+        </div>
+        <h1 class="page-h1">The <span class="serif">Audio</span><br/>Engine</h1>
+        <p class="page-desc">Discover viral soundtracks driving content this week. Data-mined from billions of global audio interactions across TikTok, Reels, and YouTube Shorts.</p>
+      </div>
+    </div>
+
+    <div class="page-max" style="padding-top:0;">
+
+      <!-- FEATURED BREAKOUTS -->
+      <div style="margin-bottom:72px;">
+        <div class="section-bar">
+          <div class="section-bar-title"><span class="section-bar-dot"></span>Featured Breakouts</div>
+          <div class="scroll-btns">
+            <button class="scroll-btn" onclick="scrollAudio(-1)"><span class="material-symbols-outlined">chevron_left</span></button>
+            <button class="scroll-btn" onclick="scrollAudio(1)"><span class="material-symbols-outlined">chevron_right</span></button>
+          </div>
+        </div>
+        <div class="audio-cards" id="audio-cards">
+          <div class="audio-card" style="background:linear-gradient(145deg,#8b1420,#5a0b14);">
+            <div class="audio-card-gloss"></div>
+            <div class="audio-card-top">
+              <div class="audio-icon-box"><span class="material-symbols-outlined" style="color:#fff;font-size:20px;">music_note</span></div>
+              <span class="audio-card-badge">HOT +412%</span>
+            </div>
+            <div class="audio-card-body"><div class="audio-card-title">Cyber Synthwave</div><div class="audio-card-artist">Ultra Digital Records</div></div>
+            <div class="audio-card-footer"><span class="audio-card-uses">1.2M Uses</span><span class="material-symbols-outlined heart-btn" style="color:#fff;">favorite</span></div>
+          </div>
+          <div class="audio-card" style="background:linear-gradient(145deg,#0d3d8a,#071f52);">
+            <div class="audio-card-gloss"></div>
+            <div class="audio-card-top">
+              <div class="audio-icon-box"><span class="material-symbols-outlined" style="color:#fff;font-size:20px;">waves</span></div>
+              <span class="audio-card-badge">RISING</span>
+            </div>
+            <div class="audio-card-body"><div class="audio-card-title">Ethereal Echoes</div><div class="audio-card-artist">Atmosphere Labs</div></div>
+            <div class="audio-card-footer"><span class="audio-card-uses">890K Uses</span><span class="material-symbols-outlined heart-btn" style="color:#fff;">favorite</span></div>
+          </div>
+          <div class="audio-card" style="background:linear-gradient(145deg,#2a1a36,#160c22);">
+            <div class="audio-card-gloss"></div>
+            <div class="audio-card-top">
+              <div class="audio-icon-box"><span class="material-symbols-outlined" style="color:#fff;font-size:20px;">filter_vintage</span></div>
+              <span class="audio-card-badge">STABLE</span>
+            </div>
+            <div class="audio-card-body"><div class="audio-card-title">Lo-Fi Morning</div><div class="audio-card-artist">Chill Select</div></div>
+            <div class="audio-card-footer"><span class="audio-card-uses">2.4M Uses</span><span class="material-symbols-outlined heart-btn" style="color:#fff;">favorite</span></div>
+          </div>
+          <div class="audio-card" style="background:linear-gradient(145deg,#2a1a08,#1a0f02);">
+            <div class="audio-card-gloss"></div>
+            <div class="audio-card-top">
+              <div class="audio-icon-box"><span class="material-symbols-outlined" style="color:#fff;font-size:20px;">bolt</span></div>
+              <span class="audio-card-badge">VIRAL +1.2K%</span>
+            </div>
+            <div class="audio-card-body"><div class="audio-card-title">Bass Drop Alpha</div><div class="audio-card-artist">Rave Culture</div></div>
+            <div class="audio-card-footer"><span class="audio-card-uses">450K Uses</span><span class="material-symbols-outlined heart-btn" style="color:#fff;">favorite</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RADAR FEED -->
+      <div>
+        <div class="section-bar" style="margin-bottom:0;">
+          <div class="section-bar-title" style="font-size:11px;letter-spacing:0.12em;color:#fff;">
+            <span style="width:24px;height:1px;background:rgba(255,255,255,0.2);display:block;"></span>
+            The Radar Feed
+          </div>
+          <div class="time-btns">
+            <button class="time-btn active" onclick="setTime(this)">24H</button>
+            <button class="time-btn" onclick="setTime(this)">7D</button>
+            <button class="time-btn" onclick="setTime(this)">30D</button>
+          </div>
+        </div>
+        <div style="height:20px;"></div>
+
+        <div class="radar-list">
+
+          <div class="radar-item" onclick="toggleRadar(this)">
+            <div class="radar-item-main">
+              <div class="radar-item-left">
+                <div class="radar-thumb"><span class="material-symbols-outlined">music_note</span></div>
+                <div>
+                  <div class="radar-name">Glitch Heartbeat</div>
+                  <div class="radar-artist">Unknown Artist · 0:15</div>
+                  <div class="wave-vis" id="wave-1">
+                    <div class="wave-bar" style="height:8px;"></div><div class="wave-bar" style="height:14px;"></div>
+                    <div class="wave-bar" style="height:6px;"></div><div class="wave-bar" style="height:18px;"></div>
+                    <div class="wave-bar" style="height:10px;"></div><div class="wave-bar" style="height:14px;"></div>
+                    <div class="wave-bar" style="height:7px;"></div><div class="wave-bar" style="height:12px;"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="radar-item-right">
+                <div class="radar-stat"><div class="radar-stat-label">Total Usage</div><div class="radar-stat-value">2.4M</div></div>
+                <div class="radar-stat"><div class="radar-stat-label">Trending In</div><div class="radar-stat-value" style="font-size:12px;">TECH · GAMING</div></div>
+                <div class="radar-actions">
+                  <button class="radar-action-btn"><span class="material-symbols-outlined">favorite</span></button>
+                  <span class="material-symbols-outlined radar-chevron">expand_more</span>
+                </div>
+              </div>
+            </div>
+            <div class="radar-expand">
+              <div class="radar-expand-inner">
+                <div>
+                  <div class="expand-label">Deep Insights</div>
+                  <div class="expand-text">Audio Origin / Mood</div>
+                  <div class="expand-highlight" style="margin-bottom:8px;">Electronic / Industrial / High Energy</div>
+                  <div class="expand-text">Growth Index</div>
+                  <div class="expand-highlight" style="color:#e8a87c;">+124% This Week</div>
+                </div>
+                <div>
+                  <div class="expand-label">Distribution</div>
+                  <div class="dist-row"><div class="dist-row-top"><span class="dist-label">TikTok</span><span class="dist-value">65%</span></div><div class="dist-bg"><div class="dist-fill" style="width:65%;"></div></div></div>
+                  <div class="dist-row"><div class="dist-row-top"><span class="dist-label">Reels</span><span class="dist-value">35%</span></div><div class="dist-bg"><div class="dist-fill" style="width:35%;"></div></div></div>
+                </div>
+                <div class="expand-btns">
+                  <button class="btn-use">Use Audio ↗</button>
+                  <button class="btn-save-audio">Save to Library</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="radar-item" onclick="toggleRadar(this)">
+            <div class="radar-item-main">
+              <div class="radar-item-left">
+                <div class="radar-thumb"><span class="material-symbols-outlined">headphones</span></div>
+                <div>
+                  <div class="radar-name">Neon Jungle Drift</div>
+                  <div class="radar-artist">Lush Scapes · 0:30</div>
+                  <div class="wave-vis">
+                    <div class="wave-bar" style="height:4px;"></div><div class="wave-bar" style="height:10px;"></div>
+                    <div class="wave-bar" style="height:18px;"></div><div class="wave-bar" style="height:12px;"></div>
+                    <div class="wave-bar" style="height:6px;"></div><div class="wave-bar" style="height:15px;"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="radar-item-right">
+                <div class="radar-stat"><div class="radar-stat-label">Total Usage</div><div class="radar-stat-value">842K</div></div>
+                <div class="radar-stat"><div class="radar-stat-label">Trending In</div><div class="radar-stat-value" style="font-size:12px;">TRAVEL · VLOG</div></div>
+                <div class="radar-actions">
+                  <button class="radar-action-btn"><span class="material-symbols-outlined">favorite</span></button>
+                  <span class="material-symbols-outlined radar-chevron">expand_more</span>
+                </div>
+              </div>
+            </div>
+            <div class="radar-expand">
+              <div class="radar-expand-inner">
+                <div>
+                  <div class="expand-label">Deep Insights</div>
+                  <div class="expand-text">Audio Origin / Mood</div>
+                  <div class="expand-highlight" style="margin-bottom:8px;">Lo-Fi / Cinematic / Relaxed</div>
+                  <div class="expand-text">Growth Index</div>
+                  <div class="expand-highlight" style="color:#e8a87c;">+82% This Week</div>
+                </div>
+                <div>
+                  <div class="expand-label">Distribution</div>
+                  <div class="dist-row"><div class="dist-row-top"><span class="dist-label">TikTok</span><span class="dist-value">40%</span></div><div class="dist-bg"><div class="dist-fill" style="width:40%;"></div></div></div>
+                  <div class="dist-row"><div class="dist-row-top"><span class="dist-label">Reels</span><span class="dist-value">60%</span></div><div class="dist-bg"><div class="dist-fill" style="width:60%;"></div></div></div>
+                </div>
+                <div class="expand-btns">
+                  <button class="btn-use">Use Audio ↗</button>
+                  <button class="btn-save-audio">Save to Library</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="radar-item" onclick="toggleRadar(this)">
+            <div class="radar-item-main">
+              <div class="radar-item-left">
+                <div class="radar-thumb"><span class="material-symbols-outlined">graphic_eq</span></div>
+                <div>
+                  <div class="radar-name">Minimal Tech Hit</div>
+                  <div class="radar-artist">Audio Engine · 0:08</div>
+                  <div class="wave-vis">
+                    <div class="wave-bar" style="height:18px;"></div><div class="wave-bar" style="height:16px;"></div>
+                    <div class="wave-bar" style="height:4px;"></div><div class="wave-bar" style="height:20px;"></div>
+                    <div class="wave-bar" style="height:12px;"></div><div class="wave-bar" style="height:18px;"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="radar-item-right">
+                <div class="radar-stat"><div class="radar-stat-label">Total Usage</div><div class="radar-stat-value">5.1M</div></div>
+                <div class="radar-stat"><div class="radar-stat-label">Trending In</div><div class="radar-stat-value" style="font-size:12px;">TRANSITIONS</div></div>
+                <div class="radar-actions">
+                  <button class="radar-action-btn"><span class="material-symbols-outlined">favorite</span></button>
+                  <span class="material-symbols-outlined radar-chevron">expand_more</span>
+                </div>
+              </div>
+            </div>
+            <div class="radar-expand">
+              <div class="radar-expand-inner">
+                <div>
+                  <div class="expand-label">Deep Insights</div>
+                  <div class="expand-text">Audio Origin / Mood</div>
+                  <div class="expand-highlight" style="margin-bottom:8px;">Minimal / Tech / Punchy</div>
+                  <div class="expand-text">Growth Index</div>
+                  <div class="expand-highlight" style="color:#e8a87c;">+210% This Week</div>
+                </div>
+                <div>
+                  <div class="expand-label">Distribution</div>
+                  <div class="dist-row"><div class="dist-row-top"><span class="dist-label">TikTok</span><span class="dist-value">85%</span></div><div class="dist-bg"><div class="dist-fill" style="width:85%;"></div></div></div>
+                  <div class="dist-row"><div class="dist-row-top"><span class="dist-label">Reels</span><span class="dist-value">15%</span></div><div class="dist-bg"><div class="dist-fill" style="width:15%;"></div></div></div>
+                </div>
+                <div class="expand-btns">
+                  <button class="btn-use">Use Audio ↗</button>
+                  <button class="btn-save-audio">Save to Library</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="load-more">
+          <button class="load-more-btn">Load More Audio →</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <span class="footer-copy">© 2026 CreatorX Analytics — All rights reserved</span>
+      <div class="footer-links">
+        <a href="#" class="footer-link">Privacy</a>
+        <a href="#" class="footer-link">Terms</a>
+        <a href="#" class="footer-link">Support</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    function toggleRadialMenu() {
+      const menu = document.getElementById('radialMenu');
+      menu.classList.toggle('expanded');
+      const triggerIcon = menu.querySelector('.radial-menu-trigger-icon');
+      if (menu.classList.contains('expanded')) {
+        triggerIcon.textContent = 'chevron_left';
+      } else {
+        triggerIcon.textContent = 'chevron_right';
+      }
+    }
+    function toggleRadar(el) { el.classList.toggle('active'); }
+    function setTime(btn) {
+      document.querySelectorAll('.time-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+    function scrollAudio(dir) {
+      document.getElementById('audio-cards').scrollBy({ left: dir * 268, behavior: 'smooth' });
+    }
+    document.querySelectorAll('.wave-bar').forEach(bar => {
+      const animate = () => { bar.style.height = (Math.floor(Math.random()*16)+3)+'px'; setTimeout(animate,130+Math.random()*220); };
+      animate();
+    });
+    const track = document.getElementById('audio-cards');
+    let isDown=false,startX,scrollLeft;
+    track.addEventListener('mousedown',e=>{isDown=true;startX=e.pageX-track.offsetLeft;scrollLeft=track.scrollLeft;});
+    track.addEventListener('mouseleave',()=>isDown=false);
+    track.addEventListener('mouseup',()=>isDown=false);
+    track.addEventListener('mousemove',e=>{if(!isDown)return;e.preventDefault();track.scrollLeft=scrollLeft-(e.pageX-track.offsetLeft-startX)*1.5;});
+  </script>
+</body>
+</html>
